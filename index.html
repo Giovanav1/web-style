@@ -1,73 +1,292 @@
 <!DOCTYPE html>
+
 <html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Web Style</title>
-    <style>
-        /* Estilos do menu de navegação */
-        nav {
-            background-color: #333;  /* Fundo escuro para o menu */
-            padding: 15px;            /* Espaçamento interno de 15px */
-        }
-        
-        nav a {
-            color: white;             /* Texto branco para os links */
-            text-decoration: none;    /* Remove sublinhado dos links */
-            margin-right: 20px;       /* Espaçamento de 20px entre os links */
-            font-size: 16px;          /* Tamanho da fonte 16px */
-        }
-        
-        nav a:hover {
-            color: #ff6b6b;           /* Cor coral quando o mouse passa sobre o link */
-        }
-    </style>
+
+```
+<meta name="description" content="Web Style - Moda do seu jeito. Confira nossa nova coleção e produtos em destaque.">
+
+<title>Web Style | Moda do seu jeito</title>
+
+<link rel="stylesheet" href="style.css">
+```
+
 </head>
 
 <body>
-   </header>
-    <h1>WEB STYLE</h1>
-    <p>Moda do seu jeito</p>
 
-    <nav>
-        <a href="#">Home</a>
-        <a href="#">Produtos</a>
-        <a href="#">Feminino</a>
-        <a href="#">Masculino</a>
-        <a href="#">Carrinho</a>
+```
+<!-- =========================
+     CABEÇALHO
+========================== -->
+
+<header class="header">
+
+    <div class="header__brand">
+        <a href="#" class="header__logo">WEB STYLE</a>
+        <p class="header__tagline">Moda do seu jeito</p>
+    </div>
+
+    <!-- =========================
+         NAVEGAÇÃO
+    ========================== -->
+
+    <nav class="nav" aria-label="Navegação principal">
+
+        <a href="#" class="nav__link nav__link--active">Home</a>
+        <a href="#produtos" class="nav__link">Produtos</a>
+        <a href="#feminino" class="nav__link">Feminino</a>
+        <a href="#masculino" class="nav__link">Masculino</a>
+        <a href="#carrinho" class="nav__link">Carrinho</a>
+
     </nav>
+
 </header>
+
+
+<!-- =========================
+     CONTEÚDO PRINCIPAL
+========================== -->
+
 <main>
 
-    <section>
-        <h2>Nova coleção</h2>
-        <p>Encontre seu estilo na Web Style!</p>
-        <button>Comprar agora</button>
+    <!-- =========================
+         HERO
+    ========================== -->
+
+    <section class="hero">
+
+        <div class="hero__content">
+
+            <p class="hero__eyebrow">Nova coleção 2026</p>
+
+            <h1 class="hero__title">
+                Vista seu
+                <span>estilo.</span>
+            </h1>
+
+            <p class="hero__description">
+                Descubra peças que combinam com você,
+                com elegância, personalidade e autenticidade.
+            </p>
+
+            <a href="#produtos" class="button button--primary">
+                Comprar agora
+            </a>
+
+        </div>
+
     </section>
-<section>
-    <h2>Produtos em destaque</h2>
 
-    <article>
-        <h3>Camiseta Básica</h3>
-        <p>R$ 59,90</p>
-        <button>Adicionar ao carrinho</button>
-    </article>
 
-    <article>
-        <h3>Vestido Fashion</h3>
-        <p>R$ 129,90</p>
-        <button>Adicionar ao carrinho</button>
-    </article>
+    <!-- =========================
+         PRODUTOS EM DESTAQUE
+    ========================== -->
 
-    <article>
-        <h3>Jaqueta Style</h3>
-        <p>R$ 199,90</p>
-        <button>Adicionar ao carrinho</button>
-    </article>
+    <section class="products" id="produtos">
 
-</section>
+        <div class="section-header">
+
+            <p class="section-header__eyebrow">
+                Seleção Web Style
+            </p>
+
+            <h2 class="section-header__title">
+                Produtos em destaque
+            </h2>
+
+            <p class="section-header__description">
+                Peças selecionadas para compor seu estilo.
+            </p>
+
+        </div>
+
+
+        <div class="products__grid">
+
+            <!-- PRODUTO 1 -->
+
+            <article class="product-card">
+
+                <div class="product-card__image product-card__image--shirt">
+                    <span class="product-card__label">
+                        Best seller
+                    </span>
+                </div>
+
+                <div class="product-card__content">
+
+                    <p class="product-card__category">
+                        Masculino
+                    </p>
+
+                    <h3 class="product-card__name">
+                        Camiseta Básica
+                    </h3>
+
+                    <p class="product-card__price">
+                        R$ 59,90
+                    </p>
+
+                    <button class="button button--secondary" type="button">
+                        Adicionar ao carrinho
+                    </button>
+
+                </div>
+
+            </article>
+
+
+            <!-- PRODUTO 2 -->
+
+            <article class="product-card">
+
+                <div class="product-card__image product-card__image--dress">
+                    <span class="product-card__label">
+                        Novo
+                    </span>
+                </div>
+
+                <div class="product-card__content">
+
+                    <p class="product-card__category">
+                        Feminino
+                    </p>
+
+                    <h3 class="product-card__name">
+                        Vestido Fashion
+                    </h3>
+
+                    <p class="product-card__price">
+                        R$ 129,90
+                    </p>
+
+                    <button class="button button--secondary" type="button">
+                        Adicionar ao carrinho
+                    </button>
+
+                </div>
+
+            </article>
+
+
+            <!-- PRODUTO 3 -->
+
+            <article class="product-card">
+
+                <div class="product-card__image product-card__image--jacket">
+                    <span class="product-card__label">
+                        Destaque
+                    </span>
+                </div>
+
+                <div class="product-card__content">
+
+                    <p class="product-card__category">
+                        Unissex
+                    </p>
+
+                    <h3 class="product-card__name">
+                        Jaqueta Style
+                    </h3>
+
+                    <p class="product-card__price">
+                        R$ 199,90
+                    </p>
+
+                    <button class="button button--secondary" type="button">
+                        Adicionar ao carrinho
+                    </button>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         CATEGORIAS
+    ========================== -->
+
+    <section class="categories">
+
+        <div class="category" id="feminino">
+
+            <div class="category__content">
+
+                <p class="category__eyebrow">
+                    Coleção feminina
+                </p>
+
+                <h2 class="category__title">
+                    Feminino
+                </h2>
+
+                <a href="#produtos" class="category__link">
+                    Explorar coleção →
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="category" id="masculino">
+
+            <div class="category__content">
+
+                <p class="category__eyebrow">
+                    Coleção masculina
+                </p>
+
+                <h2 class="category__title">
+                    Masculino
+                </h2>
+
+                <a href="#produtos" class="category__link">
+                    Explorar coleção →
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
 </main>
+
+
+<!-- =========================
+     RODAPÉ
+========================== -->
+
+<footer class="footer" id="carrinho">
+
+    <div class="footer__brand">
+
+        <h2 class="footer__logo">
+            WEB STYLE
+        </h2>
+
+        <p class="footer__description">
+            Moda do seu jeito.
+        </p>
+
+    </div>
+
+    <div class="footer__copyright">
+        © 2026 Web Style. Todos os direitos reservados.
+    </div>
+
+</footer>
+```
+
 </body>
 
 </html>
