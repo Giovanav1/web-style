@@ -1,292 +1,285 @@
 <!DOCTYPE html>
-
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-```
-<meta name="description" content="Web Style - Moda do seu jeito. Confira nossa nova coleção e produtos em destaque.">
-
-<title>Web Style | Moda do seu jeito</title>
-
-<link rel="stylesheet" href="style.css">
-```
-
+    <title>WEB STYLE | Moda Premium</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts: Playfair Display para títulos, Inter para textos -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
-
 <body>
+    <!-- Navbar -->
+    <header id="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <button id="mobile-menu-btn" aria-label="Menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <a href="#" class="logo">WEB STYLE</a>
+            </div>
+            <nav class="nav-center">
+                <ul class="nav-links">
+                    <li><a href="#new-arrivals">Novidades</a></li>
+                    <li><a href="#collections">Coleções</a></li>
+                    <li><a href="#womenswear">Feminino</a></li>
+                    <li><a href="#menswear">Masculino</a></li>
+                    <li><a href="#sale">Sale</a></li>
+                </ul>
+            </nav>
+            <div class="nav-right">
+                <button aria-label="Pesquisar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                </button>
+                <button aria-label="Conta" class="hide-mobile">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </button>
+                <button aria-label="Favoritos" id="nav-wishlist">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                </button>
+                <button aria-label="Carrinho" id="nav-cart">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    <span id="cart-count">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
 
-```
-<!-- =========================
-     CABEÇALHO
-========================== -->
-
-<header class="header">
-
-    <div class="header__brand">
-        <a href="#" class="header__logo">WEB STYLE</a>
-        <p class="header__tagline">Moda do seu jeito</p>
+    <!-- Overlay do Menu Mobile -->
+    <div id="mobile-menu" class="mobile-menu">
+        <div class="mobile-menu-content">
+            <button id="close-mobile-menu" class="close-btn">&times;</button>
+            <ul>
+                <li><a href="#new-arrivals">Novidades</a></li>
+                <li><a href="#collections">Coleções</a></li>
+                <li><a href="#womenswear">Feminino</a></li>
+                <li><a href="#menswear">Masculino</a></li>
+                <li><a href="#sale">Sale</a></li>
+            </ul>
+        </div>
     </div>
 
-    <!-- =========================
-         NAVEGAÇÃO
-    ========================== -->
+    <!-- Seção Hero -->
+    <section id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content reveal slide-up">
+            <span class="hero-category">OUTONO / INVERNO 2026</span>
+            <h1 class="hero-slogan">VISTA O<br>MOMENTO.</h1>
+            <p class="hero-desc">Eleve o seu dia a dia com a nossa coleção de essenciais modernos elaborada meticulosamente.</p>
+            <div class="hero-ctas">
+                <a href="#products" class="btn btn-primary">EXPLORAR COLEÇÃO</a>
+                <a href="#lookbook" class="btn btn-secondary">VER LOOKBOOK</a>
+            </div>
+        </div>
+    </section>
 
-    <nav class="nav" aria-label="Navegação principal">
-
-        <a href="#" class="nav__link nav__link--active">Home</a>
-        <a href="#produtos" class="nav__link">Produtos</a>
-        <a href="#feminino" class="nav__link">Feminino</a>
-        <a href="#masculino" class="nav__link">Masculino</a>
-        <a href="#carrinho" class="nav__link">Carrinho</a>
-
-    </nav>
-
-</header>
-
-
-<!-- =========================
-     CONTEÚDO PRINCIPAL
-========================== -->
-
-<main>
-
-    <!-- =========================
-         HERO
-    ========================== -->
-
-    <section class="hero">
-
-        <div class="hero__content">
-
-            <p class="hero__eyebrow">Nova coleção 2026</p>
-
-            <h1 class="hero__title">
-                Vista seu
-                <span>estilo.</span>
-            </h1>
-
-            <p class="hero__description">
-                Descubra peças que combinam com você,
-                com elegância, personalidade e autenticidade.
-            </p>
-
-            <a href="#produtos" class="button button--primary">
-                Comprar agora
+    <!-- Categorias -->
+    <section id="categories" class="section">
+        <div class="container grid-categories">
+            <a href="#" class="category-card reveal slide-up">
+                <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800&q=80" alt="Moda Feminina" loading="lazy">
+                <div class="category-overlay">
+                    <h2>Feminino</h2>
+                </div>
             </a>
-
+            <a href="#" class="category-card reveal slide-up" style="transition-delay: 0.1s;">
+                <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?w=800&q=80" alt="Moda Masculina" loading="lazy">
+                <div class="category-overlay">
+                    <h2>Masculino</h2>
+                </div>
+            </a>
+            <a href="#" class="category-card reveal slide-up" style="transition-delay: 0.2s;">
+                <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800&q=80" alt="Acessórios" loading="lazy">
+                <div class="category-overlay">
+                    <h2>Acessórios</h2>
+                </div>
+            </a>
         </div>
-
     </section>
 
-
-    <!-- =========================
-         PRODUTOS EM DESTAQUE
-    ========================== -->
-
-    <section class="products" id="produtos">
-
-        <div class="section-header">
-
-            <p class="section-header__eyebrow">
-                Seleção Web Style
-            </p>
-
-            <h2 class="section-header__title">
-                Produtos em destaque
-            </h2>
-
-            <p class="section-header__description">
-                Peças selecionadas para compor seu estilo.
-            </p>
-
-        </div>
-
-
-        <div class="products__grid">
-
-            <!-- PRODUTO 1 -->
-
-            <article class="product-card">
-
-                <div class="product-card__image product-card__image--shirt">
-                    <span class="product-card__label">
-                        Best seller
-                    </span>
+    <!-- Produtos / Novidades -->
+    <section id="products" class="section bg-light">
+        <div class="container">
+            <div class="section-header reveal fade-in">
+                <h2>Novidades</h2>
+            </div>
+            
+            <!-- Filtros (os values em inglês foram mantidos para o JS continuar funcionando) -->
+            <div class="filters-bar reveal fade-in">
+                <div class="filter-group">
+                    <select id="filter-category" aria-label="Filtrar por Categoria">
+                        <option value="all">Todas as Categorias</option>
+                        <option value="Outerwear">Casacos e Jaquetas</option>
+                        <option value="Knitwear">Malhas</option>
+                        <option value="Trousers">Calças</option>
+                        <option value="Shirts">Camisas</option>
+                    </select>
+                    <select id="filter-color" aria-label="Filtrar por Cor">
+                        <option value="all">Todas as Cores</option>
+                        <option value="Black">Preto</option>
+                        <option value="White">Branco</option>
+                        <option value="Camel">Caramelo</option>
+                        <option value="Grey">Cinza</option>
+                    </select>
+                    <select id="filter-price" aria-label="Filtrar por Preço">
+                        <option value="all">Todos os Preços</option>
+                        <option value="0-500">Abaixo de R$500</option>
+                        <option value="500-1000">R$500 - R$1000</option>
+                        <option value="1000+">Acima de R$1000</option>
+                    </select>
                 </div>
-
-                <div class="product-card__content">
-
-                    <p class="product-card__category">
-                        Masculino
-                    </p>
-
-                    <h3 class="product-card__name">
-                        Camiseta Básica
-                    </h3>
-
-                    <p class="product-card__price">
-                        R$ 59,90
-                    </p>
-
-                    <button class="button button--secondary" type="button">
-                        Adicionar ao carrinho
-                    </button>
-
+                <div class="sort-group">
+                    <select id="sort-products" aria-label="Ordenar Produtos">
+                        <option value="newest">Ordenar por: Mais recentes</option>
+                        <option value="price-low">Preço: Menor ao Maior</option>
+                        <option value="price-high">Preço: Maior ao Menor</option>
+                    </select>
                 </div>
-
-            </article>
-
-
-            <!-- PRODUTO 2 -->
-
-            <article class="product-card">
-
-                <div class="product-card__image product-card__image--dress">
-                    <span class="product-card__label">
-                        Novo
-                    </span>
-                </div>
-
-                <div class="product-card__content">
-
-                    <p class="product-card__category">
-                        Feminino
-                    </p>
-
-                    <h3 class="product-card__name">
-                        Vestido Fashion
-                    </h3>
-
-                    <p class="product-card__price">
-                        R$ 129,90
-                    </p>
-
-                    <button class="button button--secondary" type="button">
-                        Adicionar ao carrinho
-                    </button>
-
-                </div>
-
-            </article>
-
-
-            <!-- PRODUTO 3 -->
-
-            <article class="product-card">
-
-                <div class="product-card__image product-card__image--jacket">
-                    <span class="product-card__label">
-                        Destaque
-                    </span>
-                </div>
-
-                <div class="product-card__content">
-
-                    <p class="product-card__category">
-                        Unissex
-                    </p>
-
-                    <h3 class="product-card__name">
-                        Jaqueta Style
-                    </h3>
-
-                    <p class="product-card__price">
-                        R$ 199,90
-                    </p>
-
-                    <button class="button button--secondary" type="button">
-                        Adicionar ao carrinho
-                    </button>
-
-                </div>
-
-            </article>
-
-        </div>
-
-    </section>
-
-
-    <!-- =========================
-         CATEGORIAS
-    ========================== -->
-
-    <section class="categories">
-
-        <div class="category" id="feminino">
-
-            <div class="category__content">
-
-                <p class="category__eyebrow">
-                    Coleção feminina
-                </p>
-
-                <h2 class="category__title">
-                    Feminino
-                </h2>
-
-                <a href="#produtos" class="category__link">
-                    Explorar coleção →
-                </a>
-
             </div>
 
-        </div>
-
-
-        <div class="category" id="masculino">
-
-            <div class="category__content">
-
-                <p class="category__eyebrow">
-                    Coleção masculina
-                </p>
-
-                <h2 class="category__title">
-                    Masculino
-                </h2>
-
-                <a href="#produtos" class="category__link">
-                    Explorar coleção →
-                </a>
-
+            <!-- Grid de Produtos -->
+            <div class="product-grid" id="product-grid">
+                <!-- Injetado dinamicamente via JS -->
             </div>
-
         </div>
-
     </section>
 
-</main>
+    <!-- Editorial -->
+    <section id="editorial" class="section">
+        <div class="container editorial-container">
+            <div class="editorial-image reveal slide-up">
+                <img src="https://images.unsplash.com/photo-1490481651829-2041b1754bc4?w=1200&q=80" alt="Editorial AURA" loading="lazy">
+            </div>
+            <div class="editorial-text reveal fade-in">
+                <h2>A ARTE DA SIMPLICIDADE</h2>
+                <p>Acreditamos no poder do minimalismo. Nossas peças são confeccionadas com os melhores materiais, desenhadas para transcender estações e tendências. Não é apenas moda; é a filosofia de viver lindamente com menos.</p>
+                <a href="#" class="btn btn-secondary btn-outline">CONHEÇA NOSSA HISTÓRIA</a>
+            </div>
+        </div>
+    </section>
 
+    <!-- Lookbook -->
+    <section id="lookbook" class="section bg-light">
+        <div class="container">
+            <div class="section-header reveal fade-in">
+                <h2>Campanha Outono/Inverno 2026</h2>
+            </div>
+            <div class="lookbook-grid">
+                <div class="lookbook-item item-large reveal slide-up">
+                    <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80" alt="Look 1" loading="lazy">
+                </div>
+                <div class="lookbook-item item-small reveal slide-up" style="transition-delay: 0.1s;">
+                    <img src="https://images.unsplash.com/photo-1550614000-4b95d46621d8?w=800&q=80" alt="Look 2" loading="lazy">
+                </div>
+                <div class="lookbook-item item-medium reveal slide-up" style="transition-delay: 0.2s;">
+                    <img src="https://images.unsplash.com/photo-1485230895905-3122144a10ee?w=800&q=80" alt="Look 3" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
 
-<!-- =========================
-     RODAPÉ
-========================== -->
+    <!-- Newsletter -->
+    <section id="newsletter" class="section">
+        <div class="container newsletter-container reveal slide-up">
+            <h2>JUNTE-SE AO MUNDO DA WEB STYLE</h2>
+            <p>Receba novidades, lançamentos e acesso antecipado às nossas coleções.</p>
+            <form id="newsletter-form">
+                <input type="email" id="newsletter-email" placeholder="Digite seu endereço de e-mail" required>
+                <button type="submit" class="btn btn-primary">INSCREVER-SE</button>
+            </form>
+            <div id="newsletter-msg" class="form-message"></div>
+        </div>
+    </section>
 
-<footer class="footer" id="carrinho">
+    <!-- Footer -->
+    <footer id="footer">
+        <div class="container footer-grid">
+            <div class="footer-col">
+                <h3>Atendimento</h3>
+                <ul>
+                    <li><a href="#">Fale Conosco</a></li>
+                    <li><a href="#">Frete e Entrega</a></li>
+                    <li><a href="#">Devoluções</a></li>
+                    <li><a href="#">Dúvidas Frequentes</a></li>
+                    <li><a href="#">Guia de Medidas</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Sobre a WEB STYLE</h3>
+                <ul>
+                    <li><a href="#">Nossa História</a></li>
+                    <li><a href="#">Sustentabilidade</a></li>
+                    <li><a href="#">Carreiras</a></li>
+                    <li><a href="#">Lojas</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Siga-nos</h3>
+                <ul>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">Pinterest</a></li>
+                    <li><a href="#">TikTok</a></li>
+                    <li><a href="#">YouTube</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Preferências</h3>
+                <div class="selectors">
+                    <select aria-label="Idioma">
+                        <option>Português</option>
+                        <option>English</option>
+                    </select>
+                    <select aria-label="Moeda">
+                        <option>BRL (R$)</option>
+                        <option>USD ($)</option>
+                        <option>EUR (€)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <div class="logo">WEB STYLE</div>
+            <div class="legal">
+                <a href="#">Privacidade</a>
+                <a href="#">Termos de Uso</a>
+                <a href="#">Políticas de Cookies</a>
+            </div>
+            <div class="copyright">&copy; 2026 WEB STYLE. Todos os direitos reservados.</div>
+        </div>
+    </footer>
 
-    <div class="footer__brand">
-
-        <h2 class="footer__logo">
-            WEB STYLE
-        </h2>
-
-        <p class="footer__description">
-            Moda do seu jeito.
-        </p>
-
+    <!-- Carrinho Lateral (Drawer) -->
+    <div class="overlay" id="cart-overlay"></div>
+    <div class="drawer" id="cart-drawer">
+        <div class="drawer-header">
+            <h2>Seu Carrinho (<span id="cart-drawer-count">0</span>)</h2>
+            <button class="close-btn" id="close-cart" aria-label="Fechar carrinho">&times;</button>
+        </div>
+        <div class="drawer-body" id="cart-items">
+            <!-- Itens renderizados via JS -->
+        </div>
+        <div class="drawer-footer">
+            <div class="cart-total">
+                <span>Subtotal</span>
+                <span id="cart-subtotal">R$0.00</span>
+            </div>
+            <button class="btn btn-primary w-100">FINALIZAR COMPRA</button>
+        </div>
     </div>
 
-    <div class="footer__copyright">
-        © 2026 Web Style. Todos os direitos reservados.
+    <!-- Modal de Visualização Rápida (Quick View) -->
+    <div class="overlay" id="modal-overlay"></div>
+    <div class="modal" id="quick-view-modal">
+        <button class="close-btn" id="close-modal" aria-label="Fechar modal">&times;</button>
+        <div class="modal-content" id="quick-view-content">
+            <!-- Injetado dinamicamente via JS -->
+        </div>
     </div>
 
-</footer>
-```
+    <!-- Notificações Toast -->
+    <div id="toast" class="toast"></div>
 
+    <script src="script.js"></script>
 </body>
-
 </html>
