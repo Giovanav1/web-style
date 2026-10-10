@@ -1,0 +1,25 @@
+# Arquivos temporários do .NET
+**/bin/
+**/obj/
+.vs/
+
+# Configurações locais
+.vscode/
+**/appsettings.Development.json
+.env
+.env.*
+
+# Arquivos de usuário
+*.user
+*.suo
+
+# Bancos locais
+*.mdf
+*.ldf
+
+# Backup
+index-backup.html
+
+# Configuração com chave JWT
+**/appsettings.json
+teste-login.html

@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Loja</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px;
+            width: 360px;
+            max-width: 90%;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #111;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: #333;
+        }
+
+        #mensagem {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .voltar {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #555;
+            text-decoration: none;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <h2>LOGIN</h2>
+
+        <form id="form-login">
+            <input
+                type="email"
+                id="email"
+                placeholder="Seu e-mail"
+                autocomplete="email"
+                required
+            >
+
+            <input
+                type="password"
+                id="senha"
+                placeholder="Sua senha"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">ENTRAR</button>
+        </form>
+
+        <p id="mensagem" role="status"></p>
+
+        <a href="index.html" class="voltar">
+            ← Voltar para a loja
+        </a>
+    </div>
+
+    <script>
+        const formulario = document.getElementById("form-login");
+        const mensagem = document.getElementById("mensagem");
+
+        formulario.addEventListener("submit", async function(evento) {
+            evento.preventDefault();
+
+            const email = document.getElementById("email").value;
+            const senha = document.getElementById("senha").value;
+
+            mensagem.textContent = "Verificando login...";
+
+            try {
+                const resposta = await fetch(
+                    "http://localhost:5154/api/usuarios/login",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            email: email,
+                            senha: senha
+                        })
+                    }
+                );
+
+                const dados = await resposta.json();
+
+                if (!resposta.ok) {
+                    mensagem.textContent =
+                        dados.mensagem || "E-mail ou senha inválidos.";
+                    mensagem.style.color = "red";
+                    return;
+                }
+
+                // Guarda o token para as próximas requisições
+                sessionStorage.setItem("token", dados.token);
+
+                mensagem.textContent = "Login realizado com sucesso!";
+                mensagem.style.color = "green";
+
+                // Retorna para a loja após o login
+const destino = sessionStorage.getItem('paginaDestino') || 'index.html';
+
+sessionStorage.removeItem('paginaDestino');
+
+window.location.href = destino;
+            } catch (erro) {
+                mensagem.textContent =
+                    "Não foi possível conectar ao servidor.";
+                mensagem.style.color = "red";
+                console.error(erro);
+            }
+        });
+    </script>
+</body>
+</html>

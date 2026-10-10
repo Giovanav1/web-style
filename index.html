@@ -31,9 +31,12 @@
                 <button aria-label="Pesquisar">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
                 </button>
-                <button aria-label="Conta" class="hide-mobile">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <button aria-label="Conta" class="hide-mobile" id="nav-account">                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 </button>
+                <div id="menu-conta" class="menu-conta" hidden>
+    <a href="meus-pedidos.html">Meus Pedidos</a>
+    <button type="button" id="btn-sair">Sair da Conta</button>
+</div>
                 <button aria-label="Favoritos" id="nav-wishlist">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                 </button>
@@ -104,7 +107,7 @@
             <div class="section-header reveal fade-in">
                 <h2>Novidades</h2>
             </div>
-            
+
             <!-- Filtros (os values em inglês foram mantidos para o JS continuar funcionando) -->
             <div class="filters-bar reveal fade-in">
                 <div class="filter-group">
@@ -264,8 +267,7 @@
                 <span>Subtotal</span>
                 <span id="cart-subtotal">R$0.00</span>
             </div>
-            <button class="btn btn-primary w-100">FINALIZAR COMPRA</button>
-        </div>
+<button id="btn-finalizar-compra" class="btn btn-primary w-100">FINALIZAR COMPRA</button>        </div>
     </div>
 
     <!-- Modal de Visualização Rápida (Quick View) -->

@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     // --- Data: Products Array ---
-    const products = [
+    let products = [
         { id: 1, name: "Oversized Wool Coat", category: "Outerwear", price: 1290, image: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80", imageHover: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80", sizes: ["S", "M", "L"], colors: ["Black", "Camel"], date: "2026-09-01" },
         { id: 2, name: "Essential Cashmere Sweater", category: "Knitwear", price: 590, image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&q=80", imageHover: "https://images.unsplash.com/photo-1611312449408-fcece27cdbb7?w=600&q=80", sizes: ["XS", "S", "M", "L"], colors: ["Grey", "Black", "White"], date: "2026-09-10" },
         { id: 3, name: "Tailored Wide Leg Trousers", category: "Trousers", price: 650, image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600&q=80", imageHover: "https://images.unsplash.com/photo-1509631179647-0c120286ef5a?w=600&q=80", sizes: ["S", "M", "L"], colors: ["Black"], date: "2026-08-20" },
@@ -15,15 +15,133 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentQuickViewProduct = null;
     let selectedSize = '';
 
-    // --- DOM Elements ---
-    const navbar = document.getElementById('navbar');
-    const heroBg = document.querySelector('.hero-bg');
+   // --- DOM Elements ---
+const navbar = document.getElementById('navbar');
+const heroBg = document.querySelector('.hero-bg');
+
+// --- Botão de Conta e Menu ---
+const botaoConta = document.getElementById('nav-account');
+const menuConta = document.getElementById('menu-conta');
+const botaoSair = document.getElementById('btn-sair');
+
+if (botaoConta && menuConta) {
+
+    botaoConta.addEventListener('click', () => {
+
+        const token = sessionStorage.getItem('token');
+
+        if (!token) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        // Abre ou fecha o menu
+        menuConta.hidden = !menuConta.hidden;
+    });
+
+    // Fecha o menu ao clicar fora dele
+    document.addEventListener('click', (event) => {
+        if (
+            !menuConta.contains(event.target) &&
+            !botaoConta.contains(event.target)
+        ) {
+            menuConta.hidden = true;
+        }
+    });
+}
+
+// --- Sair da Conta ---
+if (botaoSair) {
+    botaoSair.addEventListener('click', () => {
+
+        sessionStorage.removeItem('token');
+
+        // Limpa os itens exibidos do usuário anterior
+        cart = [];
+        updateCartUI();
+
+        menuConta.hidden = true;
+
+        alert('Você saiu da sua conta!');
+        window.location.href = 'login.html';
+    });
+}
+
+
     const productGrid = document.getElementById('product-grid');
     const cartCount = document.getElementById('cart-count');
     const cartDrawerCount = document.getElementById('cart-drawer-count');
     const cartItemsContainer = document.getElementById('cart-items');
     const cartSubtotal = document.getElementById('cart-subtotal');
-    
+    const botaoFinalizarCompra = document.getElementById('btn-finalizar-compra');
+    console.log('Botão finalizar encontrado:', botaoFinalizarCompra !== null);
+
+    if (botaoFinalizarCompra) {
+    botaoFinalizarCompra.addEventListener('click', async () => {
+
+        const token = sessionStorage.getItem('token');
+
+        if (!token) {
+            alert('Faça login para finalizar sua compra.');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (cart.length === 0) {
+            alert('Seu carrinho está vazio!');
+            return;
+        }
+
+        const confirmar = confirm('Deseja confirmar seu pedido?');
+
+        if (!confirmar) return;
+
+        botaoFinalizarCompra.disabled = true;
+
+        try {
+            const resposta = await fetch(
+                'http://localhost:5154/api/pedidos/finalizar',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (resposta.status === 401) {
+                sessionStorage.removeItem('token');
+                alert('Sua sessão expirou. Faça login novamente.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                throw new Error(
+                    dados.mensagem || 'Erro ao finalizar pedido.'
+                );
+            }
+
+            await carregarCarrinho();
+
+            alert(
+                `Pedido nº ${dados.id} realizado com sucesso!\n` +
+                `Total: R$ ${Number(dados.valorTotal).toFixed(2)}\n` +
+                `Status: ${dados.status}`
+            );
+
+            console.log('Pedido registrado no SQL Server:', dados);
+
+        } catch (erro) {
+            console.error('Erro ao finalizar pedido:', erro);
+            alert('Não foi possível finalizar: ' + erro.message);
+        } finally {
+            botaoFinalizarCompra.disabled = false;
+        }
+    });
+}
     // Drawers/Modals
     const cartDrawer = document.getElementById('cart-drawer');
     const cartOverlay = document.getElementById('cart-overlay');
@@ -137,7 +255,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateCartUI() {
         const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
         const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-        
+
         cartCount.textContent = totalItems;
         cartDrawerCount.textContent = totalItems;
         cartSubtotal.textContent = `$${subtotal.toFixed(2)}`;
@@ -174,37 +292,154 @@ document.addEventListener('DOMContentLoaded', () => {
         addToCart(product, product.sizes[0]); // Default size
     };
 
-    function addToCart(product, size) {
-        const cartId = `${product.id}-${size}`;
-        const existing = cart.find(item => item.cartId === cartId);
-        
-        if (existing) {
-            existing.quantity += 1;
-        } else {
-            cart.push({ ...product, cartId, size, quantity: 1 });
-        }
-        
-        updateCartUI();
-        showToast('Added to cart');
-        openCart();
+    async function addToCart(product, size) {
+    if (!product) return;
+
+    const token = sessionStorage.getItem('token');
+
+    if (!token) {
+        alert('Você precisa fazer login para adicionar produtos!');
+        window.location.href = 'login.html';
+        return;
     }
 
-    window.updateQuantity = (cartId, change) => {
-        const item = cart.find(i => i.cartId === cartId);
-        if (item) {
-            item.quantity += change;
-            if (item.quantity <= 0) {
-                removeFromCart(cartId);
-            } else {
-                updateCartUI();
-            }
-        }
-    };
+    const color = product.colors?.[0] || '';
 
-    window.removeFromCart = (cartId) => {
-        cart = cart.filter(item => item.cartId !== cartId);
-        updateCartUI();
-    };
+    try {
+        const resposta = await fetch(
+            'http://localhost:5154/api/carrinho',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    produtoId: product.id,
+                    quantidade: 1,
+                    tamanho: size,
+                    cor: color
+                })
+            }
+        );
+
+        if (resposta.status === 401) {
+            alert('Sua sessão expirou. Faça login novamente.');
+            sessionStorage.removeItem('token');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!resposta.ok) {
+            throw new Error(`Erro ao adicionar produto: ${resposta.status}`);
+        }
+
+        const dados = await resposta.json();
+
+        console.log('Produto salvo no SQL Server:', dados);
+
+await carregarCarrinho();
+
+showToast('Produto adicionado ao carrinho!');
+openCart();
+
+    } catch (erro) {
+        console.error('Erro ao adicionar produto:', erro);
+        alert('Não foi possível adicionar o produto. Tente novamente.');
+    }
+}
+
+    window.updateQuantity = async (cartId, change) => {
+    const item = cart.find(i => i.cartId === cartId);
+
+    if (!item) return;
+
+    const novaQuantidade = item.quantity + change;
+
+    if (novaQuantidade <= 0) {
+        await window.removeFromCart(cartId);
+        return;
+    }
+
+    const token = sessionStorage.getItem('token');
+
+    if (!token) {
+        window.location.href = 'login.html';
+        return;
+    }
+
+    try {
+        const resposta = await fetch(
+            `http://localhost:5154/api/carrinho/${item.itemCarrinhoId}?quantidade=${novaQuantidade}`,
+            {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            }
+        );
+
+        if (resposta.status === 401) {
+            sessionStorage.removeItem('token');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!resposta.ok) {
+            throw new Error(`Erro ao atualizar quantidade: ${resposta.status}`);
+        }
+
+        await carregarCarrinho();
+
+        console.log('Quantidade atualizada no SQL Server!');
+    } catch (erro) {
+        console.error('Erro ao atualizar quantidade:', erro);
+        alert('Não foi possível atualizar a quantidade.');
+    }
+};
+
+    window.removeFromCart = async (cartId) => {
+    const item = cart.find(i => i.cartId === cartId);
+    if (!item) return;
+
+    const token = sessionStorage.getItem('token');
+
+    if (!token) {
+        window.location.href = 'login.html';
+        return;
+    }
+
+    try {
+        const resposta = await fetch(
+            `http://localhost:5154/api/carrinho/${item.itemCarrinhoId}`,
+            {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            }
+        );
+
+        if (resposta.status === 401) {
+            sessionStorage.removeItem('token');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!resposta.ok) {
+            throw new Error(`Erro: ${resposta.status}`);
+        }
+
+        await carregarCarrinho();
+
+        showToast('Produto removido do carrinho!');
+
+    } catch (erro) {
+        console.error('Erro ao remover produto:', erro);
+        alert('Não foi possível remover o produto.');
+    }
+};
+
 
     function openCart() {
         cartDrawer.classList.add('active');
@@ -239,7 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.openQuickView = (productId) => {
         currentQuickViewProduct = products.find(p => p.id === productId);
         selectedSize = currentQuickViewProduct.sizes[0];
-        
+
         const content = document.getElementById('quick-view-content');
         content.innerHTML = `
             <div class="quick-view-grid">
@@ -249,7 +484,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="quick-view-info">
                     <h2>${currentQuickViewProduct.name}</h2>
                     <p class="quick-view-price">$${currentQuickViewProduct.price.toFixed(2)}</p>
-                    
+
                     <div class="options-group">
                         <h4>Size</h4>
                         <div class="size-btns">
@@ -263,7 +498,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </div>
         `;
-        
+
         quickModal.classList.add('active');
         modalOverlay.classList.add('active');
     };
@@ -295,7 +530,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         const email = document.getElementById('newsletter-email').value;
         const msg = document.getElementById('newsletter-msg');
-        
+
         if (email) {
             msg.textContent = "Thank you for subscribing to AURA.";
             msg.style.color = "var(--color-black)";
@@ -312,8 +547,94 @@ document.addEventListener('DOMContentLoaded', () => {
             toastEl.classList.remove('show');
         }, 3000);
     }
+// --- Carregar produtos do Backend ---
+async function carregarProdutos() {
+    try {
+        const resposta = await fetch("http://localhost:5154/api/produtos");
 
-    // --- Initialization ---
-    renderProducts(products); // Initial render
-    updateCartUI(); // Load cart
+        if (!resposta.ok) {
+            throw new Error("Erro ao buscar produtos");
+        }
+
+        const dados = await resposta.json();
+
+        products = dados.map(produto => ({
+            id: produto.id,
+            name: produto.nome,
+            category: produto.categoria,
+            price: produto.preco,
+            image: produto.imagem,
+            imageHover: produto.imagemHover,
+            sizes: produto.tamanhos,
+            colors: produto.cores,
+            date: produto.data
+        }));
+
+        renderProducts(products);
+
+        console.log("Produtos carregados do SQL Server:", products);
+
+    } catch (erro) {
+        console.error("Erro ao conectar com o backend:", erro);
+    }
+}
+// --- Carregar carrinho do SQL Server ---
+async function carregarCarrinho() {
+    const token = sessionStorage.getItem('token');
+
+    if (!token) {
+        cart = [];
+        updateCartUI();
+        return;
+    }
+
+    try {
+        const resposta = await fetch(
+            'http://localhost:5154/api/carrinho',
+            {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            }
+        );
+
+        if (resposta.status === 401) {
+            sessionStorage.removeItem('token');
+            cart = [];
+            updateCartUI();
+            return;
+        }
+
+        if (!resposta.ok) {
+            throw new Error(`Erro: ${resposta.status}`);
+        }
+
+        const dados = await resposta.json();
+
+        cart = dados.itens.map(item => ({
+            id: item.produtoId,
+            itemCarrinhoId: item.id,
+            name: item.produto.nome,
+            price: item.produto.preco,
+            image: item.produto.imagem,
+            size: item.tamanho,
+            color: item.cor,
+            quantity: item.quantidade,
+            cartId: `${item.produtoId}-${item.tamanho}-${item.cor}`
+        }));
+
+        updateCartUI();
+
+        console.log('Carrinho sincronizado com o SQL Server:', cart);
+
+    } catch (erro) {
+        console.error('Erro ao carregar carrinho:', erro);
+    }
+}
+
+// --- Initialization ---
+renderProducts(products); // Mostra os produtos originais inicialmente
+carregarProdutos();        // Atualiza com os produtos do backend
+updateCartUI();
+carregarCarrinho();
 });
