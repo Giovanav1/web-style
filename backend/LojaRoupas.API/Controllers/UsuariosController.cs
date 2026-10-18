@@ -27,35 +27,71 @@ public class UsuariosController : ControllerBase
         _configuration = configuration;
     }
 
-    // POST: api/usuarios
-    [HttpPost]
-    public async Task<IActionResult> Cadastrar(Usuario usuario)
+  // POST: api/usuarios
+[AllowAnonymous]
+[HttpPost]
+public async Task<IActionResult> Cadastrar(
+    [FromBody] CadastroRequest cadastro)
+{
+    var nome = cadastro.Nome?.Trim();
+    var email = cadastro.Email?.Trim().ToLowerInvariant();
+    var senha = cadastro.Senha;
+
+    if (string.IsNullOrWhiteSpace(nome) || nome.Length < 2)
     {
-        var emailJaExiste = await _context.Usuarios
-            .AnyAsync(u => u.Email == usuario.Email);
-
-        if (emailJaExiste)
+        return BadRequest(new
         {
-            return BadRequest(new
-            {
-                mensagem = "Este e-mail já está cadastrado."
-            });
-        }
-
-        // Transforma a senha em hash antes de salvar
-        usuario.Senha = BCrypt.Net.BCrypt.HashPassword(usuario.Senha);
-
-        _context.Usuarios.Add(usuario);
-        await _context.SaveChangesAsync();
-
-        return Ok(new
-        {
-            usuario.Id,
-            usuario.Nome,
-            usuario.Email,
-            usuario.DataCadastro
+            mensagem = "Informe um nome válido."
         });
     }
+
+    if (string.IsNullOrWhiteSpace(email))
+    {
+        return BadRequest(new
+        {
+            mensagem = "Informe um e-mail válido."
+        });
+    }
+
+    if (string.IsNullOrWhiteSpace(senha) || senha.Length < 8)
+    {
+        return BadRequest(new
+        {
+            mensagem = "A senha deve ter pelo menos 8 caracteres."
+        });
+    }
+
+    var emailJaExiste = await _context.Usuarios
+        .AnyAsync(u => u.Email.ToLower() == email);
+
+    if (emailJaExiste)
+    {
+        return BadRequest(new
+        {
+            mensagem = "Este e-mail já está cadastrado."
+        });
+    }
+
+    var usuario = new Usuario
+    {
+        Nome = nome,
+        Email = email,
+        Senha = BCrypt.Net.BCrypt.HashPassword(senha),
+        DataCadastro = DateTime.UtcNow
+    };
+
+    _context.Usuarios.Add(usuario);
+    await _context.SaveChangesAsync();
+
+    return Ok(new
+    {
+        mensagem = "Conta criada com sucesso!",
+        usuario.Id,
+        usuario.Nome,
+        usuario.Email,
+        usuario.DataCadastro
+    });
+}
 
     // POST: api/usuarios/login
     [HttpPost("login")]

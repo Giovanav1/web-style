@@ -80,8 +80,7 @@ public async Task<IActionResult> Adicionar(int produtoId)
         favorito.ProdutoId
     });
 }
-// GET: api/favoritos
-[HttpGet]
+
 // GET: api/favoritos
 [HttpGet]
 public async Task<IActionResult> Listar()

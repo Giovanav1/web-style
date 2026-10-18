@@ -72,6 +72,54 @@
             text-decoration: none;
             font-size: 13px;
         }
+        .primeiro-acesso {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 13px;
+    color: #666;
+}
+
+.primeiro-acesso a {
+    display: inline-block;
+    margin-left: 4px;
+    color: #111;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.primeiro-acesso a:hover {
+    color: #777;
+}
+/* Campo de senha com ícone de visualização */
+.campo-senha {
+    position: relative;
+}
+
+.campo-senha input {
+    padding-right: 55px;
+}
+
+.campo-senha .mostrar-senha {
+    position: absolute;
+    right: 10px;
+    top: 7px;
+
+    width: 40px;
+    height: 36px;
+    padding: 0;
+
+    background: transparent;
+    color: #555;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    letter-spacing: normal;
+}
+
+.campo-senha .mostrar-senha:hover {
+    background: transparent;
+    color: #111;
+}
     </style>
 </head>
 
@@ -88,25 +136,60 @@
                 required
             >
 
-            <input
-                type="password"
-                id="senha"
-                placeholder="Sua senha"
-                autocomplete="current-password"
-                required
-            >
+            <div class="campo-senha">
+    <input
+        type="password"
+        id="senha"
+        placeholder="Sua senha"
+        autocomplete="current-password"
+        required
+    >
+
+    <button
+        type="button"
+        class="mostrar-senha"
+        id="btn-mostrar-senha"
+        aria-label="Mostrar senha"
+        aria-pressed="false"
+    >👁</button>
+</div>
 
             <button type="submit">ENTRAR</button>
         </form>
 
         <p id="mensagem" role="status"></p>
-
+<p class="primeiro-acesso">
+    Ainda não possui uma conta?
+    <a href="cadastro.html">Criar minha conta</a>
+</p>
         <a href="index.html" class="voltar">
             ← Voltar para a loja
         </a>
     </div>
 
     <script>
+        // Mostrar e ocultar senha no login
+const botaoMostrarSenha = document.getElementById("btn-mostrar-senha");
+const campoSenha = document.getElementById("senha");
+
+botaoMostrarSenha.addEventListener("click", () => {
+
+    const senhaVisivel = campoSenha.type === "password";
+
+    campoSenha.type = senhaVisivel ? "text" : "password";
+
+    botaoMostrarSenha.textContent = senhaVisivel ? "🙈" : "👁";
+
+    botaoMostrarSenha.setAttribute(
+        "aria-label",
+        senhaVisivel ? "Ocultar senha" : "Mostrar senha"
+    );
+
+    botaoMostrarSenha.setAttribute(
+        "aria-pressed",
+        String(senhaVisivel)
+    );
+});
         const formulario = document.getElementById("form-login");
         const mensagem = document.getElementById("mensagem");
 

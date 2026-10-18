@@ -18,8 +18,7 @@ public class AppDbContext : DbContext
     public DbSet<ItemPedido> ItensPedido { get; set; }
     public DbSet<Avaliacao> Avaliacoes { get; set; }
     public DbSet<Pagamento> Pagamentos { get; set; }
-
-
+    public DbSet<RecuperacaoSenha> RecuperacoesSenha { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -44,5 +43,17 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Pagamento>()
             .Property(p => p.Valor)
             .HasPrecision(10, 2);
+
+            // Configuração da recuperação de senha
+modelBuilder.Entity<RecuperacaoSenha>()
+    .HasOne(r => r.Usuario)
+    .WithMany()
+    .HasForeignKey(r => r.UsuarioId)
+    .OnDelete(DeleteBehavior.Cascade);
+
+modelBuilder.Entity<RecuperacaoSenha>()
+    .HasIndex(r => r.TokenHash)
+    .IsUnique();
     }
+
 }

@@ -51,6 +51,14 @@ public class PagamentosController : ControllerBase
                 mensagem = "Pedido não encontrado."
             });
         }
+        // Apenas pedidos pendentes podem receber pagamento
+if (pedido.Status != "Pendente")
+{
+    return BadRequest(new
+    {
+        mensagem = "Este pedido não está disponível para pagamento."
+    });
+}
 
         // Verifica se esse pedido já possui pagamento
         var jaFoiPago = await _context.Pagamentos

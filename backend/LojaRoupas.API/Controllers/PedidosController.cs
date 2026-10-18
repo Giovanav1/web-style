@@ -7,6 +7,11 @@ using System.Security.Claims;
 
 namespace LojaRoupas.API.Controllers;
 
+public class FinalizarPedidoRequest
+{
+    public List<int> ItensCarrinhoIds { get; set; } = new();
+}
+
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
@@ -20,7 +25,8 @@ public class PedidosController : ControllerBase
     }
     // POST: api/pedidos/finalizar
 [HttpPost("finalizar")]
-public async Task<IActionResult> Finalizar()
+public async Task<IActionResult> Finalizar(
+    [FromBody] FinalizarPedidoRequest request)
 {
     // Descobre quem é o usuário através do JWT
     var usuarioIdTexto = User.FindFirst(
@@ -34,10 +40,34 @@ public async Task<IActionResult> Finalizar()
 
     int usuarioId = int.Parse(usuarioIdTexto);
 
-    // Busca os itens do carrinho do usuário
-    var itensCarrinho = await _context.ItensCarrinho
-        .Where(i => i.UsuarioId == usuarioId)
-        .ToListAsync();
+
+if (request?.ItensCarrinhoIds == null ||
+    request.ItensCarrinhoIds.Count == 0)
+{
+    return BadRequest(new
+    {
+        mensagem = "Selecione pelo menos um produto."
+    });
+}
+
+var idsSelecionados = request.ItensCarrinhoIds
+    .Distinct()
+    .ToList();
+
+var itensCarrinho = await _context.ItensCarrinho
+    .Where(i =>
+        i.UsuarioId == usuarioId &&
+        idsSelecionados.Contains(i.Id))
+    .ToListAsync();
+
+if (itensCarrinho.Count != idsSelecionados.Count)
+{
+    return BadRequest(new
+    {
+        mensagem = "Um ou mais itens selecionados não estão no seu carrinho."
+    });
+}
+
 
     // Não permite finalizar um carrinho vazio
     if (itensCarrinho.Count == 0)
@@ -177,5 +207,108 @@ public async Task<IActionResult> Listar()
     }
 
     return Ok(resultado);
+}
+// POST: api/pedidos/123/cancelar
+[HttpPost("{pedidoId}/cancelar")]
+public async Task<IActionResult> Cancelar(int pedidoId)
+{
+    // Identifica o usuário logado
+    var usuarioIdTexto = User.FindFirst(
+        ClaimTypes.NameIdentifier
+    )?.Value;
+
+    if (!int.TryParse(usuarioIdTexto, out int usuarioId))
+    {
+        return Unauthorized();
+    }
+
+    // Busca o pedido e seus produtos
+    var pedido = await _context.Pedidos
+        .FirstOrDefaultAsync(p =>
+            p.Id == pedidoId &&
+            p.UsuarioId == usuarioId
+        );
+
+    if (pedido == null)
+    {
+        return NotFound(new
+        {
+            mensagem = "Pedido não encontrado."
+        });
+    }
+
+    // Apenas pedidos pendentes podem ser cancelados
+    if (pedido.Status != "Pendente")
+    {
+        return BadRequest(new
+        {
+            mensagem = "Somente pedidos pendentes podem ser cancelados."
+        });
+    }
+
+    // Impede cancelamento de pedidos com pagamento confirmado
+    var pagamentoConfirmado = await _context.Pagamentos
+        .AnyAsync(p =>
+            p.PedidoId == pedidoId &&
+            p.Status == "Pago"
+        );
+
+    if (pagamentoConfirmado)
+    {
+        return BadRequest(new
+        {
+            mensagem = "Este pedido já foi pago."
+        });
+    }
+
+    // Busca os produtos do pedido
+    var itensPedido = await _context.ItensPedido
+        .Where(i => i.PedidoId == pedidoId)
+        .ToListAsync();
+
+    // Transação: devolução dos itens e cancelamento juntos
+    await using var transacao =
+        await _context.Database.BeginTransactionAsync();
+
+    foreach (var item in itensPedido)
+    {
+        // Verifica se o produto já está no carrinho
+        var itemExistente = await _context.ItensCarrinho
+            .FirstOrDefaultAsync(i =>
+                i.UsuarioId == usuarioId &&
+                i.ProdutoId == item.ProdutoId &&
+                i.Tamanho == item.Tamanho &&
+                i.Cor == item.Cor
+            );
+
+        if (itemExistente != null)
+        {
+            // Soma as quantidades
+            itemExistente.Quantidade += item.Quantidade;
+        }
+        else
+        {
+            // Devolve o produto ao carrinho
+            _context.ItensCarrinho.Add(new ItemCarrinho
+            {
+                UsuarioId = usuarioId,
+                ProdutoId = item.ProdutoId,
+                Quantidade = item.Quantidade,
+                Tamanho = item.Tamanho,
+                Cor = item.Cor
+            });
+        }
+    }
+
+    // Marca o pedido como cancelado
+    pedido.Status = "Cancelado";
+
+    await _context.SaveChangesAsync();
+    await transacao.CommitAsync();
+
+    return Ok(new
+    {
+        mensagem = "Pedido cancelado! Produtos devolvidos ao carrinho."
+    });
 }
 }

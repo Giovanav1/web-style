@@ -11,7 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- State ---
     let cart = JSON.parse(localStorage.getItem('aura_cart')) || [];
-    let wishlist = JSON.parse(localStorage.getItem('aura_wishlist')) || [];
+    let itensSelecionados = new Set();
+    let wishlist = [];
     let currentQuickViewProduct = null;
     let selectedSize = '';
 
@@ -54,16 +55,22 @@ if (botaoConta && menuConta) {
 if (botaoSair) {
     botaoSair.addEventListener('click', () => {
 
+        // Encerra a sessão
         sessionStorage.removeItem('token');
 
-        // Limpa os itens exibidos do usuário anterior
+        // Limpa os dados do usuário anterior
+        wishlist = [];
         cart = [];
+        itensSelecionados.clear();
+
+        // Atualiza os ícones e o carrinho
         updateCartUI();
 
+        // Fecha o menu da conta
         menuConta.hidden = true;
 
-        alert('Você saiu da sua conta!');
-        window.location.href = 'login.html';
+        // Continua na loja, sem pedir login
+        window.location.href = 'index.html';
     });
 }
 
@@ -76,42 +83,60 @@ if (botaoSair) {
     const botaoFinalizarCompra = document.getElementById('btn-finalizar-compra');
     console.log('Botão finalizar encontrado:', botaoFinalizarCompra !== null);
 
-    if (botaoFinalizarCompra) {
+    
+if (botaoFinalizarCompra) {
     botaoFinalizarCompra.addEventListener('click', async () => {
 
         const token = sessionStorage.getItem('token');
 
         if (!token) {
-            alert('Faça login para finalizar sua compra.');
+            sessionStorage.setItem(
+                'paginaDestino',
+                'index.html'
+            );
+
             window.location.href = 'login.html';
             return;
         }
 
         if (cart.length === 0) {
-            alert('Seu carrinho está vazio!');
+            showToast('Seu carrinho está vazio!');
             return;
         }
+        if (itensSelecionados.size === 0) {
+    showToast('Selecione pelo menos um produto para finalizar!');
+    return;
+}
 
-        const confirmar = confirm('Deseja confirmar seu pedido?');
-
-        if (!confirmar) return;
-
+        // Evita finalizar duas vezes
         botaoFinalizarCompra.disabled = true;
+        botaoFinalizarCompra.textContent = 'Finalizando...';
+
+        let pedidoCriado = false;
 
         try {
-            const resposta = await fetch(
-                'http://localhost:5154/api/pedidos/finalizar',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                }
-            );
 
+            console.log(
+    'IDs enviados para finalizar:',
+    [...itensSelecionados]
+);
+console.log('IDs enviados ao pedido:', [...itensSelecionados]);
+
+const resposta = await fetch(
+    'http://localhost:5154/api/pedidos/finalizar',
+    {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+            itensCarrinhoIds: [...itensSelecionados]
+        })
+    }
+);
             if (resposta.status === 401) {
                 sessionStorage.removeItem('token');
-                alert('Sua sessão expirou. Faça login novamente.');
                 window.location.href = 'login.html';
                 return;
             }
@@ -124,24 +149,39 @@ if (botaoSair) {
                 );
             }
 
-            await carregarCarrinho();
+            pedidoCriado = true;
 
-            alert(
-                `Pedido nº ${dados.id} realizado com sucesso!\n` +
-                `Total: R$ ${Number(dados.valorTotal).toFixed(2)}\n` +
-                `Status: ${dados.status}`
+            console.log(
+                'Pedido registrado no SQL Server:',
+                dados
             );
 
-            console.log('Pedido registrado no SQL Server:', dados);
+            // Redireciona diretamente para pagamento
+
+
+sessionStorage.setItem('abrirPagamentoAutomatico', String(dados.id));
+
+window.location.href = 'meus-pedidos.html';
 
         } catch (erro) {
             console.error('Erro ao finalizar pedido:', erro);
-            alert('Não foi possível finalizar: ' + erro.message);
+
+            if (!pedidoCriado) {
+                showToast(
+                    'Não foi possível finalizar: ' + erro.message
+                );
+            }
+
         } finally {
-            botaoFinalizarCompra.disabled = false;
+            if (!pedidoCriado) {
+                botaoFinalizarCompra.disabled = false;
+                botaoFinalizarCompra.textContent = 'Finalizar compra';
+       }
         }
     });
 }
+
+
     // Drawers/Modals
     const cartDrawer = document.getElementById('cart-drawer');
     const cartOverlay = document.getElementById('cart-overlay');
@@ -251,24 +291,82 @@ if (botaoSair) {
 
     [filterCat, filterCol, filterPri, sortProd].forEach(el => el.addEventListener('change', applyFilters));
 
-    // --- Cart Functionality ---
-    function updateCartUI() {
-        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+window.selecionarItemCarrinho = (itemId, marcado) => {
+    if (marcado) {
+        itensSelecionados.add(Number(itemId));
+    } else {
+        itensSelecionados.delete(Number(itemId));
+    }
 
-        cartCount.textContent = totalItems;
-        cartDrawerCount.textContent = totalItems;
-        cartSubtotal.textContent = `$${subtotal.toFixed(2)}`;
+    updateCartUI();
+};
+
+window.selecionarTodosCarrinho = (marcado) => {
+    if (marcado) {
+        cart.forEach(item => {
+            itensSelecionados.add(item.itemCarrinhoId);
+        });
+    } else {
+        itensSelecionados.clear();
+    }
+
+    updateCartUI();
+};
+
+function updateCartUI() {
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    const subtotal = cart
+        .filter(item => itensSelecionados.has(item.itemCarrinhoId))
+        .reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+    cartCount.textContent = totalItems;
+    cartDrawerCount.textContent = totalItems;
+    cartSubtotal.textContent = `$${subtotal.toFixed(2)}`;
+
+    
 
         cartItemsContainer.innerHTML = '';
-        if (cart.length === 0) {
-            cartItemsContainer.innerHTML = '<p>Your cart is empty.</p>';
-        } else {
-            cart.forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'cart-item';
-                div.innerHTML = `
-                    <img src="${item.image}" alt="${item.name}">
+
+if (cart.length === 0) {
+    cartItemsContainer.innerHTML = '<p>Your cart is empty.</p>';
+} else {
+
+    // Verifica se todos os produtos estão selecionados
+    const todosMarcados = cart.every(item =>
+        itensSelecionados.has(item.itemCarrinhoId)
+    );
+
+    // Cria a opção Selecionar todos
+    cartItemsContainer.innerHTML = `
+        <div class="selecionar-todos-carrinho">
+            <label>
+                <input
+                    type="checkbox"
+                    ${todosMarcados ? 'checked' : ''}
+                    onchange="selecionarTodosCarrinho(this.checked)"
+                >
+                Selecionar todos
+            </label>
+        </div>
+    `;
+
+    cart.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+
+    div.innerHTML = `
+
+    <input
+        type="checkbox"
+        class="checkbox-carrinho"
+        ${itensSelecionados.has(item.itemCarrinhoId) ? 'checked' : ''}
+        onchange="selecionarItemCarrinho(${item.itemCarrinhoId}, this.checked)"
+        aria-label="Selecionar ${item.name} para pagamento"
+    >
+
+    <img src="${item.image}" alt="${item.name}">
+
                     <div class="cart-item-info">
                         <h4>${item.name}</h4>
                         <p>Size: ${item.size}</p>
@@ -287,13 +385,14 @@ if (botaoSair) {
         localStorage.setItem('aura_cart', JSON.stringify(cart));
     }
 
-    window.quickAddToCart = (productId) => {
-        const product = products.find(p => p.id === productId);
-        addToCart(product, product.sizes[0]); // Default size
-    };
+    
+window.quickAddToCart = (productId) => {
+    openQuickView(productId);
+};
 
-    async function addToCart(product, size) {
-    if (!product) return;
+
+async function addToCart(product, size, color = product.colors?.[0] || '') {
+        if (!product) return;
 
     const token = sessionStorage.getItem('token');
 
@@ -302,8 +401,6 @@ if (botaoSair) {
         window.location.href = 'login.html';
         return;
     }
-
-    const color = product.colors?.[0] || '';
 
     try {
         const resposta = await fetch(
@@ -439,12 +536,17 @@ openCart();
         alert('Não foi possível remover o produto.');
     }
 };
-
-
     function openCart() {
         cartDrawer.classList.add('active');
         cartOverlay.classList.add('active');
     }
+    
+// Abre o carrinho automaticamente ao voltar dos favoritos
+if (sessionStorage.getItem('abrirCarrinhoAutomatico') === 'sim') {
+    sessionStorage.removeItem('abrirCarrinhoAutomatico');
+    openCart();
+}
+
 
     function closeCart() {
         cartDrawer.classList.remove('active');
@@ -455,26 +557,112 @@ openCart();
     document.getElementById('close-cart').addEventListener('click', closeCart);
     cartOverlay.addEventListener('click', closeCart);
 
+
     // --- Wishlist Functionality ---
-    window.toggleWishlist = (event, productId) => {
+    window.toggleWishlist = async (event, productId) => {
         event.stopPropagation();
-        const index = wishlist.indexOf(productId);
-        if (index > -1) {
-            wishlist.splice(index, 1);
-            showToast('Removed from wishlist');
-        } else {
-            wishlist.push(productId);
-            showToast('Added to wishlist');
+
+        const token = sessionStorage.getItem('token');
+
+        if (!token) {
+            alert('Faça login para adicionar produtos aos favoritos.');
+            window.location.href = 'login.html';
+            return;
         }
-        localStorage.setItem('aura_wishlist', JSON.stringify(wishlist));
-        applyFilters(); // Re-render to update heart icons
+
+        const jaFavoritado = wishlist.includes(productId);
+
+        try {
+            const resposta = await fetch(
+                `http://localhost:5154/api/favoritos/${productId}`,
+                {
+                    method: jaFavoritado ? 'DELETE' : 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (resposta.status === 401) {
+                sessionStorage.removeItem('token');
+                alert('Sua sessão expirou. Faça login novamente.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            if (!resposta.ok) {
+                throw new Error(`Erro na API: ${resposta.status}`);
+            }
+
+            if (jaFavoritado) {
+                wishlist = wishlist.filter(id => id !== productId);
+                showToast('Produto removido dos favoritos!');
+            } else {
+                wishlist.push(productId);
+                showToast('Produto adicionado aos favoritos!');
+            }
+
+            
+applyFilters();
+await atualizarContadorFavoritos();
+
+        } catch (erro) {
+            console.error('Erro ao atualizar favoritos:', erro);
+            alert('Não foi possível atualizar seus favoritos.');
+        }
     };
+    
+async function carregarFavoritos() {
+    const token = sessionStorage.getItem('token');
+
+    if (!token) {
+        wishlist = [];
+        applyFilters();
+        return;
+    }
+
+    try {
+        const resposta = await fetch(
+            'http://localhost:5154/api/favoritos',
+            {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            }
+        );
+
+        if (resposta.status === 401) {
+            sessionStorage.removeItem('token');
+            wishlist = [];
+            applyFilters();
+            return;
+        }
+
+        if (!resposta.ok) {
+            throw new Error(`Erro HTTP: ${resposta.status}`);
+        }
+
+        const dados = await resposta.json();
+
+        wishlist = dados.map(favorito => favorito.produto.id);
+
+        applyFilters();
+
+        console.log('Favoritos carregados do SQL Server:', wishlist);
+
+    } catch (erro) {
+        console.error('Erro ao carregar favoritos:', erro);
+    }
+}
+
+
 
     // --- Quick View Modal ---
     window.openQuickView = (productId) => {
         currentQuickViewProduct = products.find(p => p.id === productId);
         selectedSize = currentQuickViewProduct.sizes[0];
-
+        
         const content = document.getElementById('quick-view-content');
         content.innerHTML = `
             <div class="quick-view-grid">
@@ -484,7 +672,7 @@ openCart();
                 <div class="quick-view-info">
                     <h2>${currentQuickViewProduct.name}</h2>
                     <p class="quick-view-price">$${currentQuickViewProduct.price.toFixed(2)}</p>
-
+                    
                     <div class="options-group">
                         <h4>Size</h4>
                         <div class="size-btns">
@@ -493,12 +681,23 @@ openCart();
                             `).join('')}
                         </div>
                     </div>
+                    
+<div class="options-group">
+    <h4>Cor</h4>
+
+    <select id="quick-view-color" class="quick-view-color">
+        ${currentQuickViewProduct.colors.map(cor => `
+            <option value="${cor}">${cor}</option>
+        `).join('')}
+    </select>
+</div>
+
                     <button class="btn btn-primary w-100" onclick="addQuickViewToCart()">ADD TO CART</button>
                     <p style="margin-top: 1.5rem; font-size: 0.875rem; color: var(--color-grey);">Free shipping on orders over $500. Complimentary returns within 30 days.</p>
                 </div>
             </div>
         `;
-
+        
         quickModal.classList.add('active');
         modalOverlay.classList.add('active');
     };
@@ -510,12 +709,25 @@ openCart();
         });
     };
 
-    window.addQuickViewToCart = () => {
-        if (currentQuickViewProduct && selectedSize) {
-            addToCart(currentQuickViewProduct, selectedSize);
-            closeModal();
-        }
-    };
+   
+window.addQuickViewToCart = () => {
+    if (currentQuickViewProduct && selectedSize) {
+
+        const corSelecionada = document.getElementById('quick-view-color').value;
+
+        addToCart(
+            currentQuickViewProduct,
+            selectedSize,
+            corSelecionada
+        );
+
+             closeModal();
+    }
+};
+
+
+        
+    
 
     function closeModal() {
         quickModal.classList.remove('active');
@@ -530,7 +742,7 @@ openCart();
         e.preventDefault();
         const email = document.getElementById('newsletter-email').value;
         const msg = document.getElementById('newsletter-msg');
-
+        
         if (email) {
             msg.textContent = "Thank you for subscribing to AURA.";
             msg.style.color = "var(--color-black)";
@@ -633,8 +845,46 @@ async function carregarCarrinho() {
 }
 
 // --- Initialization ---
-renderProducts(products); // Mostra os produtos originais inicialmente
-carregarProdutos();        // Atualiza com os produtos do backend
+renderProducts(products);
+carregarProdutos();
 updateCartUI();
 carregarCarrinho();
+carregarFavoritos();
+
 });
+async function atualizarContadorFavoritos() {
+    const contador = document.getElementById('wishlist-count');
+    const token = sessionStorage.getItem('token');
+
+    if (!contador) return;
+
+    if (!token) {
+        contador.textContent = '0';
+        return;
+    }
+
+    try {
+        const resposta = await fetch(
+            'http://localhost:5154/api/favoritos',
+            {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!resposta.ok) {
+            throw new Error('Erro ao buscar favoritos');
+        }
+
+        const favoritos = await resposta.json();
+
+        contador.textContent = favoritos.length;
+
+    } catch (erro) {
+        console.error('Erro ao atualizar favoritos:', erro);
+    }
+}
+
+// Atualiza o contador quando a página é carregada
+atualizarContadorFavoritos();

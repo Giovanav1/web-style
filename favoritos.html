@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Favoritos | Web Style</title>
+    
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #faf9f7;
+            color: #242424;
+        }
+
+        header {
+            background: #242424;
+            color: white;
+            text-align: center;
+            padding: 35px 24px 65px;
+        }
+
+        .voltar {
+            display: inline-block;
+            color: #ddd;
+            text-decoration: none;
+            font-size: 12px;
+            letter-spacing: 1px;
+            margin-bottom: 40px;
+        }
+
+        .voltar:hover {
+            color: white;
+        }
+
+        h1 {
+            font-size: 44px;
+            font-weight: 400;
+            margin: 15px 0;
+        }
+
+        header p {
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        main {
+            width: 90%;
+            max-width: 1100px;
+            margin: 45px auto;
+        }
+
+        #lista-favoritos {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fill,
+                minmax(230px, 1fr)
+            );
+            gap: 25px;
+        }
+
+        .produto {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .produto img {
+            width: 100%;
+            height: 290px;
+            object-fit: cover;
+        }
+
+        .produto-info {
+            padding: 20px;
+        }
+
+        .produto h2 {
+            font-size: 17px;
+            margin: 0 0 10px;
+        }
+
+        .preco {
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+/* TAMANHO E COR DOS PRODUTOS FAVORITOS */
+.produto-info label {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #242424;
+}
+
+.produto-info select {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px;
+    border: 1px solid #d5d5d5;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #242424;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.produto-info select:focus {
+    outline: 1px solid #242424;
+    border-color: #242424;
+}
+
+
+.adicionar-carrinho {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 10px;
+    border: none;
+    border-radius: 4px;
+    background: #242424;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.adicionar-carrinho:hover {
+    background: #444;
+}
+
+.adicionar-carrinho:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+        .remover {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #242424;
+            border-radius: 4px;
+            background: white;
+            color: #242424;
+            cursor: pointer;
+        }
+
+        .remover:hover {
+            background: #242424;
+            color: white;
+        }
+
+        .mensagem {
+            text-align: center;
+            color: #777;
+            padding: 45px 15px;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="voltar">
+            ← VOLTAR PARA A LOJA
+        </a>
+
+        <h1>Meus Favoritos</h1>
+        <p>Seus produtos preferidos em um só lugar.</p>
+    </header>
+
+    <main>
+        <div id="lista-favoritos">
+            <p class="mensagem">
+                Carregando favoritos...
+            </p>
+        </div>
+    </main>
+
+<!-- Fundo escuro atrás do carrinho -->
+<div id="cart-overlay" class="cart-overlay"></div>
+
+<!-- Carrinho lateral -->
+<div class="drawer" id="cart-drawer">
+
+    <div class="drawer-header">
+        <h2>
+            Seu Carrinho
+            (<span id="cart-drawer-count">0</span>)
+        </h2>
+
+        <button
+            type="button"
+            class="close-btn"
+            id="close-cart"
+            aria-label="Fechar carrinho">
+            &times;
+        </button>
+    </div>
+
+    <div class="drawer-body" id="cart-items">
+        <!-- Produtos carregados pelo JavaScript -->
+    </div>
+
+    <div class="drawer-footer">
+        <div class="cart-total">
+            <span>Subtotal</span>
+            <span id="cart-subtotal">R$ 0,00</span>
+        </div>
+
+        <button
+            type="button"
+            id="btn-finalizar-compra"
+            class="btn-finalizar">
+            FINALIZAR COMPRA
+        </button>
+    </div>
+
+</div>
+
+    <script src="favoritos.js"></script>
+
+</body>
+</html>

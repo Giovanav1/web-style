@@ -229,6 +229,65 @@
                 width: 100%;
             }
         }
+        
+.modal-pagamento {
+    width: min(420px, 92vw);
+    padding: 30px;
+    border: none;
+    border-radius: 16px;
+    background: #fff;
+    color: #242424;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.modal-pagamento::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.modal-pagamento h2 {
+    margin-bottom: 10px;
+}
+
+.opcoes-pagamento {
+    display: grid;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.opcoes-pagamento label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.opcoes-pagamento label:hover {
+    background: #f5f5f5;
+}
+
+.acoes-pagamento {
+    display: flex;
+    gap: 10px;
+}
+
+.acoes-pagamento button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#confirmar-pagamento {
+    background: #242424;
+    color: white;
+}
+
+
+
     </style>
 </head>
 
@@ -252,7 +311,40 @@
 
     <script>
         const API = 'http://localhost:5154';
+        function mostrarMensagemErro(mensagem) {
+    const modal = document.getElementById('modal-erro');
+    document.getElementById('texto-erro').textContent = mensagem;
+    modal.showModal();
+}
+        function mostrarMensagemSucesso() {
+    document.getElementById('modal-sucesso-cancelamento').showModal();
+}
+function confirmarCancelamentoPersonalizado() {
+    return new Promise(resolve => {
+        const modal = document.getElementById('modal-confirmar-cancelamento');
 
+        modal.showModal();
+
+        const confirmar = document.getElementById('confirmar-cancelamento');
+        const voltar = document.getElementById('voltar-cancelamento');
+
+        confirmar.onclick = () => {
+            modal.close();
+            resolve(true);
+        };
+
+        voltar.onclick = () => {
+            modal.close();
+            resolve(false);
+        };
+
+        modal.oncancel = event => {
+            event.preventDefault();
+            modal.close();
+            resolve(false);
+        };
+    });
+}
         function formatarMoeda(valor) {
             return Number(valor).toLocaleString('pt-BR', {
                 style: 'currency',
@@ -299,17 +391,36 @@
                 }
 
                 const pedidos = await resposta.json();
+                const pedidoEmPagamento = sessionStorage.getItem(
+    'abrirPagamentoAutomatico'
+);
 
+const pedidosVisiveis = pedidos.filter(pedido =>
+    pedido.status === 'Pago' ||
+    (
+        pedidoEmPagamento === String(pedido.id) &&
+        pedido.status === 'Pendente'
+    )
+);
+console.log('PEDIDOS RECEBIDOS DO BANCO:', pedidos);
+
+pedidos.forEach(pedido => {
+    console.log(
+        'Pedido:', pedido.id,
+        '| Status:', pedido.status,
+        '| Produtos:', pedido.itens.map(item => item.nome)
+    );
+});
                 lista.innerHTML = '';
 
-                if (pedidos.length === 0) {
+                if (pedidosVisiveis.length === 0) {
                     lista.textContent =
                         'Você ainda não possui pedidos.';
                     return;
                 }
 
-                pedidos.forEach(pedido => {
-                    const div = document.createElement('article');
+                pedidosVisiveis.forEach(pedido => {
+    const div = document.createElement('article');
                     div.className = 'pedido';
 
                     // CABEÇALHO DO PEDIDO
@@ -401,107 +512,189 @@
 
                     // PAGAMENTO
 
-                    if (pedido.status === 'Pendente') {
-                        const botaoPagar =
-                            document.createElement('button');
+                   
+if (pedido.status === 'Pendente') {
+    const botaoPagar = document.createElement('button');
 
-                        botaoPagar.className = 'btn-pagar';
-                        botaoPagar.textContent = 'Pagar pedido';
+    botaoPagar.className = 'btn-pagar';
+    botaoPagar.textContent = 'Pagar pedido';
 
-                        botaoPagar.addEventListener(
-                            'click',
-                            async () => {
-                                const opcao = prompt(
-                                    'Escolha a forma de pagamento:\n\n' +
-                                    '1 - PIX\n' +
-                                    '2 - Cartão\n' +
-                                    '3 - Boleto'
-                                );
+    botaoPagar.addEventListener('click', () => {
+        const modal = document.getElementById('modal-pagamento');
+        const confirmar = document.getElementById('confirmar-pagamento');
+        const cancelar = document.getElementById('cancelar-pagamento');
 
-                                if (opcao === null) return;
+        const novoConfirmar = confirmar.cloneNode(true);
+        confirmar.replaceWith(novoConfirmar);
 
-                                const formas = {
-                                    '1': 'PIX',
-                                    '2': 'Cartão',
-                                    '3': 'Boleto'
-                                };
+        const novoCancelar = cancelar.cloneNode(true);
+        cancelar.replaceWith(novoCancelar);
 
-                                const formaEscolhida =
-                                    formas[opcao.trim()];
+        novoConfirmar.disabled = false;
+        novoConfirmar.textContent = 'Confirmar pagamento';
 
-                                if (!formaEscolhida) {
-                                    alert('Opção inválida!');
-                                    return;
-                                }
+modal.querySelector('h2').textContent = 'Finalizar pagamento';
 
-                                const confirmar = confirm(
-                                    'Confirmar pagamento SIMULADO de ' +
-                                    formatarMoeda(pedido.valorTotal) +
-                                    ' via ' + formaEscolhida + '?'
-                                );
+modal.querySelector('p').textContent =
+    'Selecione a forma de pagamento do pedido:';
 
-                                if (!confirmar) return;
+modal.querySelector('.opcoes-pagamento').style.display = 'grid';
 
-                                botaoPagar.disabled = true;
+novoCancelar.style.display = '';
 
-                                try {
-                                    const token =
-                                        sessionStorage.getItem('token');
+        modal.querySelector(
+            'input[name="forma-pagamento"][value="PIX"]'
+        ).checked = true;
 
-                                    if (!token) {
-                                        irParaLogin();
-                                        return;
-                                    }
+novoCancelar.onclick = async () => {
+   const desejaCancelar = await confirmarCancelamentoPersonalizado();
 
-                                    const url =
-                                        `${API}/api/pagamentos/${pedido.id}` +
-                                        `?formaPagamento=${encodeURIComponent(formaEscolhida)}`;
+if (!desejaCancelar) return;
 
-                                    const resposta = await fetch(url, {
-                                        method: 'POST',
-                                        headers: {
-                                            'Authorization': `Bearer ${token}`
-                                        }
-                                    });
+    const token = sessionStorage.getItem('token');
 
-                                    if (resposta.status === 401) {
-                                        irParaLogin();
-                                        return;
-                                    }
+    if (!token) {
+        irParaLogin();
+        return;
+    }
 
-                                    const dados = await resposta.json();
+    novoCancelar.disabled = true;
+    novoCancelar.textContent = 'Cancelando...';
 
-                                    if (!resposta.ok) {
-                                        throw new Error(
-                                            dados.mensagem ||
-                                            'Erro no pagamento.'
-                                        );
-                                    }
+    try {
+        const resposta = await fetch(
+            `${API}/api/pedidos/${pedido.id}/cancelar`,
+            {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            }
+        );
 
-                                    alert(
-                                        'Pagamento simulado realizado!\n\n' +
-                                        `Pedido: ${dados.pedidoId}\n` +
-                                        `Forma: ${dados.formaPagamento}\n` +
-                                        `Valor: ${formatarMoeda(dados.valor)}\n` +
-                                        `Status: ${dados.status}`
-                                    );
+        const dados = await resposta.json();
 
-                                    await carregarPedidos();
+        if (!resposta.ok) {
+            throw new Error(
+                dados.mensagem || 'Erro ao cancelar pedido.'
+            );
+        }
 
-                                } catch (erro) {
-                                    console.error(erro);
-                                    alert('Erro: ' + erro.message);
-                                } finally {
-                                    botaoPagar.disabled = false;
-                                }
-                            }
-                        );
+        modal.close();
 
-                        rodape.appendChild(botaoPagar);
+        mostrarMensagemSucesso();
+
+        await carregarPedidos();
+
+    } catch (erro) {
+        mostrarMensagemErro('Não foi possível cancelar: ' + erro.message);
+
+    } finally {
+        novoCancelar.disabled = false;
+        novoCancelar.textContent = 'Cancelar';
+    }
+};
+        novoConfirmar.onclick = async () => {
+            const formaEscolhida = modal.querySelector(
+                'input[name="forma-pagamento"]:checked'
+            ).value;
+
+            const token = sessionStorage.getItem('token');
+
+            if (!token) {
+                irParaLogin();
+                return;
+            }
+
+            novoConfirmar.disabled = true;
+            novoConfirmar.textContent = 'Processando...';
+
+            try {
+                const url =
+                    `${API}/api/pagamentos/${pedido.id}` +
+                    `?formaPagamento=${encodeURIComponent(formaEscolhida)}`;
+
+                const resposta = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
                     }
+                });
+
+                if (resposta.status === 401) {
+                    irParaLogin();
+                    return;
+                }
+
+                const dados = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        dados.mensagem || 'Erro no pagamento.'
+                    );
+                }
+
+              
+
+// Esconde as opções de pagamento
+modal.querySelector('.opcoes-pagamento').style.display = 'none';
+
+// Altera o título do popup
+modal.querySelector('h2').textContent = 'Pagamento realizado!';
+
+// Mostra a mensagem de sucesso
+modal.querySelector('p').textContent =
+    'Seu pagamento foi registrado com sucesso.';
+
+// Transforma o botão de confirmar em um botão de fechar
+novoConfirmar.disabled = false;
+novoConfirmar.textContent = 'Fechar';
+
+novoCancelar.style.display = 'none';
+
+
+novoConfirmar.onclick = () => {
+    modal.close();
+    carregarPedidos().catch(erro => {
+        console.error('Erro ao atualizar pedidos:', erro);
+    });
+};
+           
+} catch (erro) {
+    console.error(erro);
+
+    modal.querySelector('p').textContent =
+        'Não foi possível realizar o pagamento: ' + erro.message;
+
+    novoConfirmar.disabled = false;
+    novoConfirmar.textContent = 'Tentar novamente';
+}
+
+        };
+
+        modal.showModal();
+    });
+
+    rodape.appendChild(botaoPagar);
+}
+
 
                     div.append(topo, itens, rodape);
                     lista.appendChild(div);
+                    
+const pedidoParaPagamento = sessionStorage.getItem(
+    'abrirPagamentoAutomatico'
+);
+
+if (
+    pedidoParaPagamento === String(pedido.id) &&
+    pedido.status === 'Pendente'
+) {
+    sessionStorage.removeItem('abrirPagamentoAutomatico');
+
+    rodape.querySelector('.btn-pagar')?.click();
+}
+
                 });
 
             } catch (erro) {
@@ -512,7 +705,86 @@
         }
 
         carregarPedidos();
+        
     </script>
 
+
+<dialog id="modal-pagamento" class="modal-pagamento">
+    <h2>Finalizar pagamento</h2>
+    <p>Selecione a forma de pagamento do pedido:</p>
+
+    <div class="opcoes-pagamento">
+        <label>
+            <input type="radio" name="forma-pagamento" value="PIX" checked>
+            PIX
+        </label>
+
+        <label>
+            <input type="radio" name="forma-pagamento" value="Cartão">
+            Cartão
+        </label>
+
+        <label>
+            <input type="radio" name="forma-pagamento" value="Boleto">
+            Boleto
+        </label>
+    </div>
+
+    <div class="acoes-pagamento">
+        <button type="button" id="cancelar-pagamento">
+            Cancelar
+        </button>
+
+        <button type="button" id="confirmar-pagamento">
+            Confirmar pagamento
+        </button>
+    </div>
+
+ 
+</dialog>
+<dialog id="modal-confirmar-cancelamento" class="modal-pagamento">
+    <h2>Cancelar pedido?</h2>
+
+    <p>
+        Deseja realmente cancelar este pedido?
+        Os produtos serão devolvidos ao seu carrinho.
+    </p>
+
+    <div class="acoes-pagamento">
+        <button type="button" id="voltar-cancelamento">
+            Voltar
+        </button>
+
+        <button type="button" id="confirmar-cancelamento">
+            Sim, cancelar
+        </button>
+    </div>
+</dialog>
+<dialog id="modal-sucesso-cancelamento" class="modal-pagamento">
+    <h2>Pedido cancelado!</h2>
+
+    <p>
+        Os produtos foram devolvidos ao seu carrinho com sucesso.
+    </p>
+
+    <div class="acoes-pagamento">
+        <button type="button"
+                onclick="document.getElementById('modal-sucesso-cancelamento').close()">
+            Entendi
+        </button>
+    </div>
+</dialog>
+<dialog id="modal-erro" class="modal-pagamento">
+    <h2>Não foi possível concluir</h2>
+
+    <p id="texto-erro"></p>
+
+    <div class="acoes-pagamento">
+        <button type="button"
+                onclick="document.getElementById('modal-erro').close()">
+            Entendi
+        </button>
+    </div>
+</dialog>
 </body>
 </html>
