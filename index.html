@@ -1,23 +1,49 @@
+<!-- ========================================================================
+INDEX.HTML - Página Principal da Loja WEB STYLE
+========================================================================
+Esta é a página principal (home) da loja online.
+Estrutura HTML5 semântica com:
+- Header (barra de navegação)
+- Seções hero, categorias, produtos, editorial, lookbook, newsletter
+- Footer (rodapé)
+- Modais e drawers (carrinho, quick view)
+======================================================================== -->
+
 <!DOCTYPE html>
+<!-- lang="pt-BR": Define o idioma da página para acessibilidade e SEO -->
 <html lang="pt-BR">
 <head>
+    <!-- meta charset: Define a codificação de caracteres (UTF-8 suporta acentos) -->
     <meta charset="UTF-8">
+    <!-- viewport: Configura a página para ser responsiva em dispositivos móveis -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- title: Título da página exibido na aba do navegador -->
     <title>WEB STYLE | Moda Premium</title>
+    <!-- link rel="stylesheet": Importa o arquivo CSS para estilização -->
     <link rel="stylesheet" href="style.css">
-    <!-- Google Fonts: Playfair Display para títulos, Inter para textos -->
+    <!-- Google Fonts: Importa fontes externas para estilização -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- Navbar -->
+    <!-- ========================================================================
+    NAVBAR (BARRA DE NAVEGAÇÃO)
+    ========================================================================
+    header: Elemento semântico para o cabeçalho da página
+    id="navbar": Identificador único para acesso via JavaScript
+    ======================================================================== -->
     <header id="navbar">
         <div class="nav-container">
+            <!-- Lado esquerdo: menu mobile e logo -->
             <div class="nav-left">
+                <!-- Botão do menu mobile (exibido apenas em telas pequenas) -->
                 <button id="mobile-menu-btn" aria-label="Menu">
+                    <!-- SVG: Gráfico vetorial (ícone de menu hambúrguer) -->
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
+                <!-- Logo da loja -->
                 <a href="#" class="logo">WEB STYLE</a>
             </div>
+            <!-- Centro: links de navegação -->
             <nav class="nav-center">
                 <ul class="nav-links">
                     <li><a href="#new-arrivals">Novidades</a></li>
@@ -27,24 +53,34 @@
                     <li><a href="#sale">Sale</a></li>
                 </ul>
             </nav>
+            <!-- Lado direito: ícones de conta, favoritos, carrinho e pedidos -->
             <div class="nav-right">
-                                <button aria-label="Conta" title="Minha Conta" class="hide-mobile" id="nav-account">                   
+                <!-- Botão de conta do usuário -->
+                                <button aria-label="Conta" title="Minha Conta" class="hide-mobile" id="nav-account">
+                                <!-- SVG: Ícone de usuário -->
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 </button>
+                <!-- Menu dropdown da conta (inicialmente oculto) -->
                <div id="menu-conta" class="menu-conta" hidden>
     <button type="button" id="btn-sair">Sair da Conta</button>
 </div>
-           
+
+                <!-- Link para página de favoritos -->
 <a href="favoritos.html" aria-label="Meus Favoritos" title="Meus Favoritos" id="nav-wishlist">
+    <!-- SVG: Ícone de coração -->
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
     </svg>
+    <!-- Contador de favoritos -->
 <span id="wishlist-count" class="contador-favoritos">0</span>
 </a>
 
 
+                <!-- Botão do carrinho de compras -->
                 <button aria-label="Carrinho" title="Meu Carrinho" id="nav-cart">
+                    <!-- SVG: Ícone de carrinho -->
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    <!-- Contador de itens no carrinho -->
                     <span id="cart-count">0</span>
                 </button>
                 <!-- Ícone Meus Pedidos -->
@@ -65,7 +101,7 @@
         <path d="M8 2v4M16 2v4M7 10h10M7 14h7M7 18h5"/>
 
     </svg>
-</a>  
+</a>
             </div>
         </div>
     </header>
@@ -248,19 +284,18 @@
                 </ul>
             </div>
             <div class="footer-col">
-                <h3>Preferências</h3>
-                <div class="selectors">
-                    <select aria-label="Idioma">
-                        <option>Português</option>
-                        <option>English</option>
-                    </select>
-                    <select aria-label="Moeda">
-                        <option>BRL (R$)</option>
-                        <option>USD ($)</option>
-                        <option>EUR (€)</option>
-                    </select>
-                </div>
-            </div>
+ <h3>Preferências</h3>
+
+<div class="selectors">
+    <select aria-label="Idioma">
+        <option value="pt-BR" selected>Português</option>
+    </select>
+
+    <select aria-label="Moeda">
+        <option value="BRL" selected>BRL (R$)</option>
+    </select>
+</div>
+        </div>
         </div>
         <div class="container footer-bottom">
             <div class="logo">WEB STYLE</div>
@@ -305,6 +340,6 @@
 
     <script src="script.js"></script>
 
-    
+
 </body>
 </html>

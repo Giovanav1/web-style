@@ -1,5 +1,29 @@
+// ========================================================================
+// SCRIPT.JS - Lógica do Frontend da Loja WEB STYLE
+// ========================================================================
+// Este arquivo contém toda a lógica JavaScript do frontend:
+// - Gerenciamento de produtos e filtros
+// - Carrinho de compras
+// - Autenticação (JWT)
+// - Favoritos
+// - Interação com a API via fetch()
+// ========================================================================
+
+// ========================================================================
+// DOMContentLoaded EVENT
+// ========================================================================
+// addEventListener: Aguarda o evento de que o DOM foi carregado
+// Isso garante que todos os elementos HTML existam antes de acessá-los
+// Se tentarmos acessar elementos antes do DOMContentLoaded, retorna null
+// ========================================================================
 document.addEventListener('DOMContentLoaded', () => {
-    // --- Data: Products Array ---
+    // ========================================================================
+    // DADOS: Array de Produtos
+    // ========================================================================
+    // products: Array de objetos que representa o catálogo de produtos
+    // Cada produto tem: id, name, category, price, image, imageHover, sizes, colors, date
+    // Obs: Em produção, esses dados viriam da API (backend)
+    // ========================================================================
     let products = [
         { id: 1, name: "Oversized Wool Coat", category: "Outerwear", price: 1290, image: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80", imageHover: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80", sizes: ["S", "M", "L"], colors: ["Black", "Camel"], date: "2026-09-01" },
         { id: 2, name: "Essential Cashmere Sweater", category: "Knitwear", price: 590, image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&q=80", imageHover: "https://images.unsplash.com/photo-1611312449408-fcece27cdbb7?w=600&q=80", sizes: ["XS", "S", "M", "L"], colors: ["Grey", "Black", "White"], date: "2026-09-10" },
@@ -9,38 +33,85 @@ document.addEventListener('DOMContentLoaded', () => {
         { id: 6, name: "Structured Blazer", category: "Outerwear", price: 1100, image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80", imageHover: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&q=80", sizes: ["S", "M", "L"], colors: ["Camel", "Black"], date: "2026-09-25" }
     ];
 
-    // --- State ---
+    // ========================================================================
+    // ESTADO DA APLICAÇÃO (STATE)
+    // ========================================================================
+    // cart: Carrinho de compras (itens salvos no localStorage)
+    // itensSelecionados: Set (conjunto) de IDs de itens selecionados para pagamento
+    // wishlist: Lista de produtos favoritos
+    // currentQuickViewProduct: Produto atualmente exibido no modal
+    // selectedSize: Tamanho selecionado pelo usuário
+    // ========================================================================
     let cart = JSON.parse(localStorage.getItem('aura_cart')) || [];
     let itensSelecionados = new Set();
     let wishlist = [];
     let currentQuickViewProduct = null;
     let selectedSize = '';
 
-   // --- DOM Elements ---
+   // ========================================================================
+   // ELEMENTOS DO DOM (Document Object Model)
+   // ========================================================================
+   // getElementById: Busca um elemento pelo seu atributo id
+   // querySelector: Busca um elemento usando seletores CSS
+   // ========================================================================
 const navbar = document.getElementById('navbar');
 const heroBg = document.querySelector('.hero-bg');
 
-// --- Botão de Conta e Menu ---
+// ========================================================================
+// BOTÃO DE CONTA E MENU DROPDOWN
+// ========================================================================
+// botaoConta: Botão que abre o menu da conta
+// menuConta: Menu dropdown com opções do usuário
+// botaoSair: Botão para fazer logout
+// ========================================================================
 const botaoConta = document.getElementById('nav-account');
 const menuConta = document.getElementById('menu-conta');
 const botaoSair = document.getElementById('btn-sair');
 
+// ========================================================================
+// VERIFICAÇÃO SE ELEMENTOS EXISTEM
+// ========================================================================
+// if (botaoConta && menuConta): Só executa se ambos os elementos existirem
+// Isso evita erros se o elemento não estiver na página atual
+// ========================================================================
 if (botaoConta && menuConta) {
 
+    // ========================================================================
+    // EVENTO DE CLIQUE NO BOTÃO DE CONTA
+    // ========================================================================
+    // addEventListener: Adiciona um ouvinte de eventos (no caso, 'click')
+    // () => {}: Arrow function (função anônima)
+    // ========================================================================
     botaoConta.addEventListener('click', () => {
 
+        // ========================================================================
+        // VERIFICAÇÃO DE AUTENTICAÇÃO
+        // ========================================================================
+        // sessionStorage: Armazena dados que duram enquanto a aba está aberta
+        // getItem: Recupera um valor armazenado
+        // token: JWT retornado pelo backend no login
+        // ========================================================================
         const token = sessionStorage.getItem('token');
 
+        // Se não houver token, redireciona para login
         if (!token) {
             window.location.href = 'login.html';
             return;
         }
 
-        // Abre ou fecha o menu
+        // Abre ou fecha o menu (toggle)
+        // hidden: Propriedade booleana do HTML5
+        // !menuConta.hidden: Inverte o valor atual (se true vira false, e vice-versa)
         menuConta.hidden = !menuConta.hidden;
     });
 
-    // Fecha o menu ao clicar fora dele
+    // ========================================================================
+    // FECHAR MENU AO CLICAR FORA
+    // ========================================================================
+    // event.target: Elemento que foi clicado
+    // contains: Verifica se um elemento contém outro
+    // Isso fecha o menu se o usuário clicar fora dele
+    // ========================================================================
     document.addEventListener('click', (event) => {
         if (
             !menuConta.contains(event.target) &&
@@ -51,11 +122,16 @@ if (botaoConta && menuConta) {
     });
 }
 
-// --- Sair da Conta ---
+// ========================================================================
+// SAIR DA CONTA (LOGOUT)
+// ========================================================================
+// removeItem: Remove um item do sessionStorage
+// Limpa todos os dados do usuário e redireciona para a página inicial
+// ========================================================================
 if (botaoSair) {
     botaoSair.addEventListener('click', () => {
 
-        // Encerra a sessão
+        // Encerra a sessão (remove o token)
         sessionStorage.removeItem('token');
 
         // Limpa os dados do usuário anterior
@@ -83,7 +159,7 @@ if (botaoSair) {
     const botaoFinalizarCompra = document.getElementById('btn-finalizar-compra');
     console.log('Botão finalizar encontrado:', botaoFinalizarCompra !== null);
 
-    
+
 if (botaoFinalizarCompra) {
     botaoFinalizarCompra.addEventListener('click', async () => {
 
@@ -182,23 +258,23 @@ window.location.href = 'meus-pedidos.html';
 }
 
 
-    // Drawers/Modals
+    // --- Gavetas/Modais (Drawers/Modals) ---
     const cartDrawer = document.getElementById('cart-drawer');
     const cartOverlay = document.getElementById('cart-overlay');
     const modalOverlay = document.getElementById('modal-overlay');
     const quickModal = document.getElementById('quick-view-modal');
     const toastEl = document.getElementById('toast');
 
-    // --- Navbar & Scroll Effects ---
+    // --- Efeitos da Navbar e Rolagem (Scroll) ---
     window.addEventListener('scroll', () => {
-        // Sticky Navbar
+        // Navbar fixa (Sticky)
         if (window.scrollY > 50) {
             navbar.classList.add('scrolled');
         } else {
             navbar.classList.remove('scrolled');
         }
 
-        // Parallax Hero (RequestAnimationFrame for performance)
+        // Efeito Parallax no Hero (RequestAnimationFrame para performance)
         requestAnimationFrame(() => {
             if (window.scrollY < window.innerHeight) {
                 heroBg.style.transform = `translateY(${window.scrollY * 0.4}px) scale(${1 + window.scrollY * 0.0003})`;
@@ -206,7 +282,7 @@ window.location.href = 'meus-pedidos.html';
         });
     });
 
-    // --- Mobile Menu ---
+    // --- Menu Mobile ---
     document.getElementById('mobile-menu-btn').addEventListener('click', () => {
         document.getElementById('mobile-menu').classList.add('active');
     });
@@ -214,7 +290,7 @@ window.location.href = 'meus-pedidos.html';
         document.getElementById('mobile-menu').classList.remove('active');
     });
 
-    // --- Intersection Observer (Scroll Reveal) ---
+    // --- Intersection Observer (Revelação ao Rolar) ---
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -226,40 +302,65 @@ window.location.href = 'meus-pedidos.html';
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-    // --- Render Products ---
+    // ========================================================================
+    // RENDERIZAR PRODUTOS NA TELA
+    // ========================================================================
+    // items: Array de produtos para renderizar (pode ser filtrado)
+    // Esta função cria elementos HTML dinamicamente para cada produto
+    // ========================================================================
     function renderProducts(items) {
+        // Limpa o grid de produtos
         productGrid.innerHTML = '';
+
+        // Se não houver produtos, exibe mensagem
         if (items.length === 0) {
-            productGrid.innerHTML = '<p>No products found matching your criteria.</p>';
+            productGrid.innerHTML = '<p>Nenhum produto encontrado com esses critérios.</p>';
             return;
         }
 
+        // ========================================================================
+        // forEach: Percorre cada item do array e executa uma função
+        // ========================================================================
         items.forEach(product => {
+            // Verifica se o produto está na lista de favoritos
             const isWished = wishlist.includes(product.id);
+
+            // ========================================================================
+            // createElement: Cria um novo elemento HTML dinamicamente
+            // ========================================================================
             const card = document.createElement('div');
-            card.className = 'product-card reveal fade-in active'; // Render immediately active if filtered
+            card.className = 'product-card reveal fade-in active';
+
+            // ========================================================================
+            // Template Literals (``): Permite inserir variáveis em strings
+            // ${variavel}: Substitui pelo valor da variável
+            // ========================================================================
             card.innerHTML = `
                 <div class="product-image" onclick="openQuickView(${product.id})">
                     <img src="${product.image}" alt="${product.name}" class="img-default" loading="lazy">
                     <img src="${product.imageHover}" alt="${product.name} Hover" class="img-hover" loading="lazy">
-                    <button class="wishlist-btn ${isWished ? 'active' : ''}" onclick="toggleWishlist(event, ${product.id})" aria-label="Add to Wishlist">
+                    <button class="wishlist-btn ${isWished ? 'active' : ''}" onclick="toggleWishlist(event, ${product.id})" aria-label="Adicionar aos Favoritos">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="${isWished ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                     </button>
                     <div class="product-actions">
-                        <button onclick="event.stopPropagation(); openQuickView(${product.id})">Quick View</button>
-                        <button onclick="event.stopPropagation(); quickAddToCart(${product.id})">Quick Add</button>
+                        <button onclick="event.stopPropagation(); openQuickView(${product.id})">Visualização Rápida</button>
+                        <button onclick="event.stopPropagation(); quickAddToCart(${product.id})">Adicionar Rápido</button>
                     </div>
                 </div>
                 <div class="product-info" onclick="openQuickView(${product.id})">
                     <h3>${product.name}</h3>
-                    <p class="product-price">$${product.price.toFixed(2)}</p>
+                    <p class="product-price">R$${product.price.toFixed(2)}</p>
                 </div>
             `;
+
+            // ========================================================================
+            // appendChild: Adiciona o elemento como filho de outro elemento
+            // ========================================================================
             productGrid.appendChild(card);
         });
     }
 
-    // --- Filters & Sorting ---
+    // --- Filtros e Ordenação ---
     const filterCat = document.getElementById('filter-category');
     const filterCol = document.getElementById('filter-color');
     const filterPri = document.getElementById('filter-price');
@@ -322,14 +423,14 @@ function updateCartUI() {
 
     cartCount.textContent = totalItems;
     cartDrawerCount.textContent = totalItems;
-    cartSubtotal.textContent = `$${subtotal.toFixed(2)}`;
+    cartSubtotal.textContent = `R$${subtotal.toFixed(2)}`;
 
-    
+
 
         cartItemsContainer.innerHTML = '';
 
 if (cart.length === 0) {
-    cartItemsContainer.innerHTML = '<p>Your cart is empty.</p>';
+    cartItemsContainer.innerHTML = '<p>Seu carrinho está vazio.</p>';
 } else {
 
     // Verifica se todos os produtos estão selecionados
@@ -369,14 +470,14 @@ if (cart.length === 0) {
 
                     <div class="cart-item-info">
                         <h4>${item.name}</h4>
-                        <p>Size: ${item.size}</p>
-                        <p>$${item.price.toFixed(2)}</p>
+                        <p>Tamanho: ${item.size}</p>
+                        <p>R$${item.price.toFixed(2)}</p>
                         <div class="cart-controls">
                             <button onclick="updateQuantity('${item.cartId}', -1)">-</button>
                             <span>${item.quantity}</span>
                             <button onclick="updateQuantity('${item.cartId}', 1)">+</button>
                         </div>
-                        <button class="remove-item" onclick="removeFromCart('${item.cartId}')">Remove</button>
+                        <button class="remove-item" onclick="removeFromCart('${item.cartId}')">Remover</button>
                     </div>
                 `;
                 cartItemsContainer.appendChild(div);
@@ -385,15 +486,27 @@ if (cart.length === 0) {
         localStorage.setItem('aura_cart', JSON.stringify(cart));
     }
 
-    
+
 window.quickAddToCart = (productId) => {
     openQuickView(productId);
 };
 
 
+// ========================================================================
+// ADICIONAR PRODUTO AO CARRINHO
+// ========================================================================
+// async: Indica que a função é assíncrona (usa await)
+// product: Objeto do produto a ser adicionado
+// size: Tamanho selecionado
+// color: Cor selecionada (valor padrão: primeira cor disponível)
+// ========================================================================
 async function addToCart(product, size, color = product.colors?.[0] || '') {
+        // Se não houver produto, não faz nada
         if (!product) return;
 
+    // ========================================================================
+    // VERIFICAÇÃO DE AUTENTICAÇÃO
+    // ========================================================================
     const token = sessionStorage.getItem('token');
 
     if (!token) {
@@ -402,16 +515,22 @@ async function addToCart(product, size, color = product.colors?.[0] || '') {
         return;
     }
 
+    // ========================================================================
+    // CHAMADA À API (fetch)
+    // ========================================================================
+    // fetch: Função do JavaScript para fazer requisições HTTP
+    // await: Aguarda a resposta da API antes de continuar
+    // ========================================================================
     try {
         const resposta = await fetch(
             'http://localhost:5154/api/carrinho',
             {
-                method: 'POST',
+                method: 'POST',                  // Método HTTP POST (criar)
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
+                    'Content-Type': 'application/json',  // Tipo do conteúdo
+                    'Authorization': `Bearer ${token}`   // Token JWT no header
                 },
-                body: JSON.stringify({
+                body: JSON.stringify({          // Corpo da requisição em JSON
                     produtoId: product.id,
                     quantidade: 1,
                     tamanho: size,
@@ -420,6 +539,11 @@ async function addToCart(product, size, color = product.colors?.[0] || '') {
             }
         );
 
+        // ========================================================================
+        // TRATAMENTO DE ERRO 401 (Não Autorizado)
+        // ========================================================================
+        // Status 401 significa que o token expirou ou é inválido
+        // ========================================================================
         if (resposta.status === 401) {
             alert('Sua sessão expirou. Faça login novamente.');
             sessionStorage.removeItem('token');
@@ -427,20 +551,39 @@ async function addToCart(product, size, color = product.colors?.[0] || '') {
             return;
         }
 
+        // ========================================================================
+        // VERIFICAÇÃO SE A REQUISIÇÃO FOI BEM-SUCEDIDA
+        // ========================================================================
+        // ok: true se status for 200-299, false caso contrário
+        // ========================================================================
         if (!resposta.ok) {
             throw new Error(`Erro ao adicionar produto: ${resposta.status}`);
         }
 
+        // ========================================================================
+        // LEITURA DA RESPOSTA JSON
+        // ========================================================================
+        // json(): Converte a resposta de texto para objeto JavaScript
+        // ========================================================================
         const dados = await resposta.json();
 
         console.log('Produto salvo no SQL Server:', dados);
 
-await carregarCarrinho();
+        // ========================================================================
+        // ATUALIZAÇÃO DO CARRINHO
+        // ========================================================================
+        await carregarCarrinho();
 
-showToast('Produto adicionado ao carrinho!');
-openCart();
+        // Exibe notificação de sucesso
+        showToast('Produto adicionado ao carrinho!');
+        openCart();
 
     } catch (erro) {
+        // ========================================================================
+        // TRATAMENTO DE ERROS
+        // ========================================================================
+        // catch: Captura erros que ocorrem no bloco try
+        // ========================================================================
         console.error('Erro ao adicionar produto:', erro);
         alert('Não foi possível adicionar o produto. Tente novamente.');
     }
@@ -540,7 +683,7 @@ openCart();
         cartDrawer.classList.add('active');
         cartOverlay.classList.add('active');
     }
-    
+
 // Abre o carrinho automaticamente ao voltar dos favoritos
 if (sessionStorage.getItem('abrirCarrinhoAutomatico') === 'sim') {
     sessionStorage.removeItem('abrirCarrinhoAutomatico');
@@ -558,7 +701,7 @@ if (sessionStorage.getItem('abrirCarrinhoAutomatico') === 'sim') {
     cartOverlay.addEventListener('click', closeCart);
 
 
-    // --- Wishlist Functionality ---
+    // --- Funcionalidade de Favoritos (Wishlist) ---
     window.toggleWishlist = async (event, productId) => {
         event.stopPropagation();
 
@@ -602,7 +745,7 @@ if (sessionStorage.getItem('abrirCarrinhoAutomatico') === 'sim') {
                 showToast('Produto adicionado aos favoritos!');
             }
 
-            
+
 applyFilters();
 await atualizarContadorFavoritos();
 
@@ -611,7 +754,7 @@ await atualizarContadorFavoritos();
             alert('Não foi possível atualizar seus favoritos.');
         }
     };
-    
+
 async function carregarFavoritos() {
     const token = sessionStorage.getItem('token');
 
@@ -658,11 +801,11 @@ async function carregarFavoritos() {
 
 
 
-    // --- Quick View Modal ---
+    // --- Modal de Visualização Rápida (Quick View) ---
     window.openQuickView = (productId) => {
         currentQuickViewProduct = products.find(p => p.id === productId);
         selectedSize = currentQuickViewProduct.sizes[0];
-        
+
         const content = document.getElementById('quick-view-content');
         content.innerHTML = `
             <div class="quick-view-grid">
@@ -671,17 +814,17 @@ async function carregarFavoritos() {
                 </div>
                 <div class="quick-view-info">
                     <h2>${currentQuickViewProduct.name}</h2>
-                    <p class="quick-view-price">$${currentQuickViewProduct.price.toFixed(2)}</p>
-                    
+                    <p class="quick-view-price">R$${currentQuickViewProduct.price.toFixed(2)}</p>
+
                     <div class="options-group">
-                        <h4>Size</h4>
+                        <h4>Tamanho</h4>
                         <div class="size-btns">
                             ${currentQuickViewProduct.sizes.map(size => `
                                 <button class="size-btn ${size === selectedSize ? 'selected' : ''}" onclick="selectSize('${size}')">${size}</button>
                             `).join('')}
                         </div>
                     </div>
-                    
+
 <div class="options-group">
     <h4>Cor</h4>
 
@@ -692,12 +835,12 @@ async function carregarFavoritos() {
     </select>
 </div>
 
-                    <button class="btn btn-primary w-100" onclick="addQuickViewToCart()">ADD TO CART</button>
-                    <p style="margin-top: 1.5rem; font-size: 0.875rem; color: var(--color-grey);">Free shipping on orders over $500. Complimentary returns within 30 days.</p>
+                    <button class="btn btn-primary w-100" onclick="addQuickViewToCart()">ADICIONAR AO CARRINHO</button>
+                    <p style="margin-top: 1.5rem; font-size: 0.875rem; color: var(--color-grey);">Frete grátis em pedidos acima de R$500. Devoluções gratuitas em até 30 dias.</p>
                 </div>
             </div>
         `;
-        
+
         quickModal.classList.add('active');
         modalOverlay.classList.add('active');
     };
@@ -709,7 +852,7 @@ async function carregarFavoritos() {
         });
     };
 
-   
+
 window.addQuickViewToCart = () => {
     if (currentQuickViewProduct && selectedSize) {
 
@@ -726,8 +869,8 @@ window.addQuickViewToCart = () => {
 };
 
 
-        
-    
+
+
 
     function closeModal() {
         quickModal.classList.remove('active');
@@ -737,21 +880,21 @@ window.addQuickViewToCart = () => {
     document.getElementById('close-modal').addEventListener('click', closeModal);
     modalOverlay.addEventListener('click', closeModal);
 
-    // --- Newsletter Validation ---
+    // --- Validação da Newsletter ---
     document.getElementById('newsletter-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const email = document.getElementById('newsletter-email').value;
         const msg = document.getElementById('newsletter-msg');
-        
+
         if (email) {
-            msg.textContent = "Thank you for subscribing to AURA.";
+            msg.textContent = "Obrigado por se inscrever na WEB STYLE.";
             msg.style.color = "var(--color-black)";
             document.getElementById('newsletter-email').value = '';
             setTimeout(() => msg.textContent = '', 4000);
         }
     });
 
-    // --- Toast Notification ---
+    // --- Notificação Toast ---
     function showToast(message) {
         toastEl.textContent = message;
         toastEl.classList.add('show');
@@ -844,7 +987,7 @@ async function carregarCarrinho() {
     }
 }
 
-// --- Initialization ---
+// --- Inicialização ---
 renderProducts(products);
 carregarProdutos();
 updateCartUI();
