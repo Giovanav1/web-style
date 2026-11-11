@@ -1,107 +1,57 @@
-<!-- ========================================================================
-INDEX.HTML - Página Principal da Loja WEB STYLE
-========================================================================
-Esta é a página principal (home) da loja online.
-Estrutura HTML5 semântica com:
-- Header (barra de navegação)
-- Seções hero, categorias, produtos, editorial, lookbook, newsletter
-- Footer (rodapé)
-- Modais e drawers (carrinho, quick view)
-======================================================================== -->
-
 <!DOCTYPE html>
-<!-- lang="pt-BR": Define o idioma da página para acessibilidade e SEO -->
 <html lang="pt-BR">
 <head>
-    <!-- meta charset: Define a codificação de caracteres (UTF-8 suporta acentos) -->
     <meta charset="UTF-8">
-    <!-- viewport: Configura a página para ser responsiva em dispositivos móveis -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- title: Título da página exibido na aba do navegador -->
     <title>WEB STYLE | Moda Premium</title>
-    <!-- link rel="stylesheet": Importa o arquivo CSS para estilização -->
     <link rel="stylesheet" href="style.css">
-    <!-- Google Fonts: Importa fontes externas para estilização -->
+    <!-- Google Fonts: Playfair Display para títulos, Inter para textos -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- ========================================================================
-    NAVBAR (BARRA DE NAVEGAÇÃO)
-    ========================================================================
-    header: Elemento semântico para o cabeçalho da página
-    id="navbar": Identificador único para acesso via JavaScript
-    ======================================================================== -->
+    <!-- Navbar -->
     <header id="navbar">
         <div class="nav-container">
-            <!-- Lado esquerdo: menu mobile e logo -->
             <div class="nav-left">
-                <!-- Botão do menu mobile (exibido apenas em telas pequenas) -->
                 <button id="mobile-menu-btn" aria-label="Menu">
-                    <!-- SVG: Gráfico vetorial (ícone de menu hambúrguer) -->
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <!-- Logo da loja -->
-                <a href="#" class="logo">WEB STYLE</a>
+                <a href="index.html" class="logo">WEB STYLE</a>
             </div>
-            <!-- Centro: links de navegação -->
             <nav class="nav-center">
                 <ul class="nav-links">
                     <li><a href="#new-arrivals">Novidades</a></li>
-                    <li><a href="#collections">Coleções</a></li>
-                    <li><a href="#womenswear">Feminino</a></li>
-                    <li><a href="#menswear">Masculino</a></li>
-                    <li><a href="#sale">Sale</a></li>
+                    <li><a href="catalogo.html">Coleções</a></li>
+                    <li><a href="sale.html">Sale</a></li>
                 </ul>
             </nav>
-            <!-- Lado direito: ícones de conta, favoritos, carrinho e pedidos -->
             <div class="nav-right">
-                <!-- Botão de conta do usuário -->
-                                <button aria-label="Conta" title="Minha Conta" class="hide-mobile" id="nav-account">
-                                <!-- SVG: Ícone de usuário -->
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <button aria-label="Conta" title="Minha Conta" class="hide-mobile" id="nav-account">                  
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 </button>
-                <!-- Menu dropdown da conta (inicialmente oculto) -->
-               <div id="menu-conta" class="menu-conta" hidden>
-    <button type="button" id="btn-sair">Sair da Conta</button>
-</div>
+                <div id="menu-conta" class="menu-conta" hidden>
+                    <button type="button" id="btn-sair">Sair da Conta</button>
+                </div>
+            
+                <a href="favoritos.html" aria-label="Meus Favoritos" title="Meus Favoritos" id="nav-wishlist">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                    <span id="wishlist-count" class="contador-favoritos">0</span>
+                </a>
 
-                <!-- Link para página de favoritos -->
-<a href="favoritos.html" aria-label="Meus Favoritos" title="Meus Favoritos" id="nav-wishlist">
-    <!-- SVG: Ícone de coração -->
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-    </svg>
-    <!-- Contador de favoritos -->
-<span id="wishlist-count" class="contador-favoritos">0</span>
-</a>
-
-
-                <!-- Botão do carrinho de compras -->
                 <button aria-label="Carrinho" title="Meu Carrinho" id="nav-cart">
-                    <!-- SVG: Ícone de carrinho -->
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-                    <!-- Contador de itens no carrinho -->
                     <span id="cart-count">0</span>
                 </button>
+
                 <!-- Ícone Meus Pedidos -->
-<a href="meus-pedidos.html"
-   id="nav-orders"
-   aria-label="Meus Pedidos"
-   title="Meus Pedidos">
-
-    <svg width="20" height="20"
-         viewBox="0 0 24 24"
-         fill="none"
-         stroke="currentColor"
-         stroke-width="1.5"
-         stroke-linecap="round"
-         stroke-linejoin="round">
-
-        <rect x="3" y="4" width="18" height="17" rx="2"/>
-        <path d="M8 2v4M16 2v4M7 10h10M7 14h7M7 18h5"/>
-
-    </svg>
-</a>
+                <a href="meus-pedidos.html" id="nav-orders" aria-label="Meus Pedidos" title="Meus Pedidos">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="17" rx="2"/>
+                        <path d="M8 2v4M16 2v4M7 10h10M7 14h7M7 18h5"/>
+                    </svg>
+                </a>  
             </div>
         </div>
     </header>
@@ -112,10 +62,8 @@ Estrutura HTML5 semântica com:
             <button id="close-mobile-menu" class="close-btn">&times;</button>
             <ul>
                 <li><a href="#new-arrivals">Novidades</a></li>
-                <li><a href="#collections">Coleções</a></li>
-                <li><a href="#womenswear">Feminino</a></li>
-                <li><a href="#menswear">Masculino</a></li>
-                <li><a href="#sale">Sale</a></li>
+                <li><a href="catalogo.html">Coleções</a></li>
+                <li><a href="sale.html">Sale</a></li>
             </ul>
         </div>
     </div>
@@ -125,7 +73,7 @@ Estrutura HTML5 semântica com:
         <div class="hero-bg"></div>
         <div class="hero-overlay"></div>
         <div class="hero-content reveal slide-up">
-            <span class="hero-category">OUTONO / INVERNO 2026</span>
+            <span class="hero-category">ALTO VERÃO 2027</span>
             <h1 class="hero-slogan">VISTA O<br>MOMENTO.</h1>
             <p class="hero-desc">Eleve o seu dia a dia com a nossa coleção de essenciais modernos elaborada meticulosamente.</p>
             <div class="hero-ctas">
@@ -138,22 +86,22 @@ Estrutura HTML5 semântica com:
     <!-- Categorias -->
     <section id="categories" class="section">
         <div class="container grid-categories">
-            <a href="#" class="category-card reveal slide-up">
-                <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800&q=80" alt="Moda Feminina" loading="lazy">
+            <a href="catalogo.html" class="category-card reveal slide-up">
+                <img src="imagens/vestidocategoria.png" alt="Vestidos" loading="lazy">
                 <div class="category-overlay">
-                    <h2>Feminino</h2>
+                    <h2>Vestidos</h2>
                 </div>
             </a>
-            <a href="#" class="category-card reveal slide-up" style="transition-delay: 0.1s;">
-                <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?w=800&q=80" alt="Moda Masculina" loading="lazy">
+            <a href="catalogo.html" class="category-card reveal slide-up" style="transition-delay: 0.1s;">
+                <img src="imagens/blusascategoria.png" alt="Blusas" loading="lazy">
                 <div class="category-overlay">
-                    <h2>Masculino</h2>
+                    <h2>Blusas</h2>
                 </div>
             </a>
-            <a href="#" class="category-card reveal slide-up" style="transition-delay: 0.2s;">
-                <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800&q=80" alt="Acessórios" loading="lazy">
+            <a href="catalogo.html" class="category-card reveal slide-up" style="transition-delay: 0.2s;">
+                <img src="imagens/saiacategoria.png" alt="Saias" loading="lazy">
                 <div class="category-overlay">
-                    <h2>Acessórios</h2>
+                    <h2>Saias</h2>
                 </div>
             </a>
         </div>
@@ -163,23 +111,25 @@ Estrutura HTML5 semântica com:
     <section id="products" class="section bg-light">
         <div class="container">
             <div class="section-header reveal fade-in">
-                <h2>Novidades</h2>
+                <h2 id="new-arrivals">Novidades</h2>
             </div>
-            <!-- Filtros (os values em inglês foram mantidos para o JS continuar funcionando) -->
+            <!-- Filtros -->
             <div class="filters-bar reveal fade-in">
                 <div class="filter-group">
                     <select id="filter-category" aria-label="Filtrar por Categoria">
                         <option value="all">Todas as Categorias</option>
-                        <option value="Outerwear">Casacos e Jaquetas</option>
-                        <option value="Knitwear">Malhas</option>
-                        <option value="Trousers">Calças</option>
+                        <option value="Vestidos">Vestidos</option>
+                        <option value="Casual">Casual</option>
+                        <option value="Social">Social</option>
                         <option value="Shirts">Camisas</option>
                     </select>
                     <select id="filter-color" aria-label="Filtrar por Cor">
                         <option value="all">Todas as Cores</option>
                         <option value="Black">Preto</option>
                         <option value="White">Branco</option>
-                        <option value="Camel">Caramelo</option>
+                        <option value="Oliva">Oliva</option>
+                        <option value="Sálvia">Sálvia</option>
+                        <option value="Areia">Areia</option>
                         <option value="Grey">Cinza</option>
                     </select>
                     <select id="filter-price" aria-label="Filtrar por Preço">
@@ -198,10 +148,8 @@ Estrutura HTML5 semântica com:
                 </div>
             </div>
 
-            <!-- Grid de Produtos -->
-            <div class="product-grid" id="product-grid">
-                <!-- Injetado dinamicamente via JS -->
-            </div>
+            <!-- Grid de Produtos (Injetado dinamicamente via JS) -->
+            <div class="product-grid" id="product-grid"></div>
         </div>
     </section>
 
@@ -209,12 +157,12 @@ Estrutura HTML5 semântica com:
     <section id="editorial" class="section">
         <div class="container editorial-container">
             <div class="editorial-image reveal slide-up">
-                <img src="https://images.unsplash.com/photo-1490481651829-2041b1754bc4?w=1200&q=80" alt="Editorial AURA" loading="lazy">
+                <img src="imagens/editorial.png" alt="Editorial Web Style" loading="lazy">
             </div>
             <div class="editorial-text reveal fade-in">
                 <h2>A ARTE DA SIMPLICIDADE</h2>
                 <p>Acreditamos no poder do minimalismo. Nossas peças são confeccionadas com os melhores materiais, desenhadas para transcender estações e tendências. Não é apenas moda; é a filosofia de viver lindamente com menos.</p>
-                <a href="#" class="btn btn-secondary btn-outline">CONHEÇA NOSSA HISTÓRIA</a>
+                <a href="catalogo.html" class="btn btn-secondary btn-outline">CONHEÇA NOSSA HISTÓRIA</a>
             </div>
         </div>
     </section>
@@ -223,17 +171,17 @@ Estrutura HTML5 semântica com:
     <section id="lookbook" class="section bg-light">
         <div class="container">
             <div class="section-header reveal fade-in">
-                <h2>Campanha Outono/Inverno 2026</h2>
+                <h2>Campanha Alto Verão 2027</h2>
             </div>
             <div class="lookbook-grid">
                 <div class="lookbook-item item-large reveal slide-up">
-                    <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80" alt="Look 1" loading="lazy">
+                    <img src="imagens/altoveraorosa.png" alt="Look 1" loading="lazy">
                 </div>
                 <div class="lookbook-item item-small reveal slide-up" style="transition-delay: 0.1s;">
-                    <img src="https://images.unsplash.com/photo-1550614000-4b95d46621d8?w=800&q=80" alt="Look 2" loading="lazy">
+                    <img src="imagens/altoverao2.png" alt="Look 2" loading="lazy">
                 </div>
                 <div class="lookbook-item item-medium reveal slide-up" style="transition-delay: 0.2s;">
-                    <img src="https://images.unsplash.com/photo-1485230895905-3122144a10ee?w=800&q=80" alt="Look 3" loading="lazy">
+                    <img src="imagens/altoverao3.png" alt="Look 3" loading="lazy">
                 </div>
             </div>
         </div>
@@ -284,18 +232,19 @@ Estrutura HTML5 semântica com:
                 </ul>
             </div>
             <div class="footer-col">
- <h3>Preferências</h3>
-
-<div class="selectors">
-    <select aria-label="Idioma">
-        <option value="pt-BR" selected>Português</option>
-    </select>
-
-    <select aria-label="Moeda">
-        <option value="BRL" selected>BRL (R$)</option>
-    </select>
-</div>
-        </div>
+                <h3>Preferências</h3>
+                <div class="selectors">
+                    <select aria-label="Idioma">
+                        <option>Português</option>
+                        <option>English</option>
+                    </select>
+                    <select aria-label="Moeda">
+                        <option>BRL (R$)</option>
+                        <option>USD ($)</option>
+                        <option>EUR (€)</option>
+                    </select>
+                </div>
+            </div>
         </div>
         <div class="container footer-bottom">
             <div class="logo">WEB STYLE</div>
@@ -323,7 +272,8 @@ Estrutura HTML5 semântica com:
                 <span>Subtotal</span>
                 <span id="cart-subtotal">R$0.00</span>
             </div>
-<button id="btn-finalizar-compra" class="btn btn-primary w-100">FINALIZAR COMPRA</button>        </div>
+            <button id="btn-finalizar-compra" class="btn btn-primary w-100">FINALIZAR COMPRA</button>
+        </div>
     </div>
 
     <!-- Modal de Visualização Rápida (Quick View) -->
@@ -338,8 +288,7 @@ Estrutura HTML5 semântica com:
     <!-- Notificações Toast -->
     <div id="toast" class="toast"></div>
 
+    <!-- Carrega as rotas globais/backend e a vitrine da Home -->
     <script src="script.js"></script>
-
-
 </body>
 </html>
