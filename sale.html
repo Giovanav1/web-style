@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sale & Promoções Exclusivas | WEB STYLE</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <header id="navbar" class="scrolled">
+        <div class="nav-container">
+            <div class="nav-left">
+                <button id="mobile-menu-btn" aria-label="Menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <a href="index.html" class="logo">WEB STYLE</a>
+            </div>
+            <nav class="nav-center">
+                <ul class="nav-links">
+                    <li><a href="index.html#new-arrivals">Novidades</a></li>
+                    <li><a href="catalogo.html">Coleções</a></li>
+                    <li><a href="sale.html" class="active">Sale</a></li>
+                </ul>
+            </nav>
+            <div class="nav-right">
+                <button aria-label="Conta" title="Minha Conta" class="hide-mobile" id="nav-account">    
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </button>
+                <div id="menu-conta" class="menu-conta" hidden>
+                    <button type="button" id="btn-sair">Sair da Conta</button>
+                </div>
+            
+                <a href="favoritos.html" aria-label="Meus Favoritos" title="Meus Favoritos" id="nav-wishlist">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                    <span id="wishlist-count" class="contador-favoritos">0</span>
+                </a>
+
+                <button aria-label="Carrinho" title="Meu Carrinho" id="nav-cart">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    <span id="cart-count">0</span>
+                </button>
+
+                <a href="meus-pedidos.html" id="nav-orders" aria-label="Meus Pedidos" title="Meus Pedidos">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="17" rx="2"/>
+                        <path d="M8 2v4M16 2v4M7 10h10M7 14h7M7 18h5"/>
+                    </svg>
+                </a>  
+            </div>
+        </div>
+    </header>
+
+    <!-- Overlay do Menu Mobile -->
+    <div id="mobile-menu" class="mobile-menu">
+        <div class="mobile-menu-content">
+            <button id="close-mobile-menu" class="close-btn">&times;</button>
+            <ul>
+                <li><a href="index.html#new-arrivals">Novidades</a></li>
+                <li><a href="catalogo.html">Coleções</a></li>
+                <li><a href="sale.html">Sale</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Banner Principal da Sale -->
+    <section id="sale-banner" style="margin-top: 80px; position: relative; height: 380px; overflow: hidden; background-color: var(--color-black);">
+        <div style="position: absolute; inset: 0; background: url('imagens/background2.png') center center / cover no-repeat; opacity: 0.5;"></div>
+        <div style="position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: var(--color-white); padding: 0 2rem;">
+            <span style="font-size: 0.875rem; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 0.5rem; color: #e5a93b;">Oportunidades Especiais</span>
+            <h1 style="font-family: var(--font-heading); font-size: 3.5rem; font-weight: 400; margin-bottom: 1rem;">SELEÇÃO SALE</h1>
+            <p style="max-width: 600px; font-size: 1rem; opacity: 0.9; font-weight: 300;">Peças atemporais com valores exclusivos por tempo limitado. Caimento sofisticado para renovar o seu guarda-roupa.</p>
+        </div>
+    </section>
+
+    <!-- Seção da Vitrine Sale -->
+    <section id="products" class="section bg-light">
+        <div class="container">
+            <!-- Barra de Filtros e Ordenação -->
+            <div class="filters-bar reveal fade-in active">
+                <div class="filter-group">
+                    <select id="filter-category" aria-label="Filtrar por Categoria">
+                        <option value="all">Todas as Categorias</option>
+                        <option value="Vestidos">Vestidos</option>
+                        <option value="Casual">Casual</option>
+                        <option value="Social">Social</option>
+                        <option value="Shirts">Camisas</option>
+                    </select>
+                    <select id="filter-color" aria-label="Filtrar por Cor">
+                        <option value="all">Todas as Cores</option>
+                        <option value="Black">Preto</option>
+                        <option value="White">Branco</option>
+                        <option value="Oliva">Oliva</option>
+                        <option value="Sálvia">Sálvia</option>
+                        <option value="Areia">Areia</option>
+                        <option value="Grey">Cinza</option>
+                    </select>
+                    <select id="filter-price" aria-label="Filtrar por Preço">
+                        <option value="all">Todos os Preços</option>
+                        <option value="0-500">Abaixo de R$500</option>
+                        <option value="500-1000">R$500 - R$1000</option>
+                        <option value="1000+">Acima de R$1000</option>
+                    </select>
+                </div>
+                <div class="sort-group">
+                    <select id="sort-products" aria-label="Ordenar Produtos">
+                        <option value="newest">Ordenar por: Mais recentes</option>
+                        <option value="price-low">Preço: Menor ao Maior</option>
+                        <option value="price-high">Preço: Maior ao Menor</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid de Produtos Sale (Injetado via JS) -->
+            <div class="product-grid" id="product-grid"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="footer">
+        <div class="container footer-grid">
+            <div class="footer-col">
+                <h3>Atendimento</h3>
+                <ul>
+                    <li><a href="#">Fale Conosco</a></li>
+                    <li><a href="#">Frete e Entrega</a></li>
+                    <li><a href="#">Devoluções</a></li>
+                    <li><a href="#">Dúvidas Frequentes</a></li>
+                    <li><a href="#">Guia de Medidas</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Sobre a WEB STYLE</h3>
+                <ul>
+                    <li><a href="#">Nossa História</a></li>
+                    <li><a href="#">Sustentabilidade</a></li>
+                    <li><a href="#">Carreiras</a></li>
+                    <li><a href="#">Lojas</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Siga-nos</h3>
+                <ul>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">Pinterest</a></li>
+                    <li><a href="#">TikTok</a></li>
+                    <li><a href="#">YouTube</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Preferências</h3>
+                <div class="selectors">
+                    <select aria-label="Idioma">
+                        <option>Português</option>
+                        <option>English</option>
+                    </select>
+                    <select aria-label="Moeda">
+                        <option>BRL (R$)</option>
+                        <option>USD ($)</option>
+                        <option>EUR (€)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <div class="logo">WEB STYLE</div>
+            <div class="legal">
+                <a href="#">Privacidade</a>
+                <a href="#">Termos de Uso</a>
+                <a href="#">Políticas de Cookies</a>
+            </div>
+            <div class="copyright">&copy; 2026 WEB STYLE. Todos os direitos reservados.</div>
+        </div>
+    </footer>
+
+    <!-- Carrinho Lateral (Drawer) -->
+    <div class="overlay" id="cart-overlay"></div>
+    <div class="drawer" id="cart-drawer">
+        <div class="drawer-header">
+            <h2>Seu Carrinho (<span id="cart-drawer-count">0</span>)</h2>
+            <button class="close-btn" id="close-cart" aria-label="Fechar carrinho">&times;</button>
+        </div>
+        <div class="drawer-body" id="cart-items"></div>
+        <div class="drawer-footer">
+            <div class="cart-total">
+                <span>Subtotal</span>
+                <span id="cart-subtotal">R$0.00</span>
+            </div>
+            <button id="btn-finalizar-compra" class="btn btn-primary w-100">FINALIZAR COMPRA</button>
+        </div>
+    </div>
+
+    <!-- Modal Quick View -->
+    <div class="overlay" id="modal-overlay"></div>
+    <div class="modal" id="quick-view-modal">
+        <button class="close-btn" id="close-modal" aria-label="Fechar modal">&times;</button>
+        <div class="modal-content" id="quick-view-content"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Script Global (Carrinho/Sessão/API C#) -->
+    <script src="script.js"></script>
+    <!-- Script exclusivo da página Sale -->
+    <script src="sale.js"></script>
+</body>
+</html>
