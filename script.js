@@ -1,155 +1,145 @@
-// ========================================================================
-// SCRIPT.JS - Lógica do Frontend da Loja WEB STYLE
-// ========================================================================
-// Este arquivo contém toda a lógica JavaScript do frontend:
-// - Gerenciamento de produtos e filtros
-// - Carrinho de compras
-// - Autenticação (JWT)
-// - Favoritos
-// - Interação com a API via fetch()
-// ========================================================================
-
-// ========================================================================
-// DOMContentLoaded EVENT
-// ========================================================================
-// addEventListener: Aguarda o evento de que o DOM foi carregado
-// Isso garante que todos os elementos HTML existam antes de acessá-los
-// Se tentarmos acessar elementos antes do DOMContentLoaded, retorna null
-// ========================================================================
 document.addEventListener('DOMContentLoaded', () => {
-    // ========================================================================
-    // DADOS: Array de Produtos
-    // ========================================================================
-    // products: Array de objetos que representa o catálogo de produtos
-    // Cada produto tem: id, name, category, price, image, imageHover, sizes, colors, date
-    // Obs: Em produção, esses dados viriam da API (backend)
-    // ========================================================================
+    // --- Data: Array de Produtos da Home ---
     let products = [
-        { id: 1, name: "Oversized Wool Coat", category: "Outerwear", price: 1290, image: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600&q=80", imageHover: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80", sizes: ["S", "M", "L"], colors: ["Black", "Camel"], date: "2026-09-01" },
-        { id: 2, name: "Essential Cashmere Sweater", category: "Knitwear", price: 590, image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&q=80", imageHover: "https://images.unsplash.com/photo-1611312449408-fcece27cdbb7?w=600&q=80", sizes: ["XS", "S", "M", "L"], colors: ["Grey", "Black", "White"], date: "2026-09-10" },
-        { id: 3, name: "Tailored Wide Leg Trousers", category: "Trousers", price: 650, image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600&q=80", imageHover: "https://images.unsplash.com/photo-1509631179647-0c120286ef5a?w=600&q=80", sizes: ["S", "M", "L"], colors: ["Black"], date: "2026-08-20" },
-        { id: 4, name: "Minimal Leather Jacket", category: "Outerwear", price: 1850, image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80", imageHover: "https://images.unsplash.com/photo-1520975954732-57dd22299614?w=600&q=80", sizes: ["M", "L", "XL"], colors: ["Black"], date: "2026-09-15" },
-        { id: 5, name: "Signature Cotton Shirt", category: "Shirts", price: 320, image: "https://images.unsplash.com/photo-1596755094514-f87e32f8522b?w=600&q=80", imageHover: "https://images.unsplash.com/photo-1603252109303-2751441dd157?w=600&q=80", sizes: ["S", "M", "L"], colors: ["White"], date: "2026-07-11" },
-        { id: 6, name: "Structured Blazer", category: "Outerwear", price: 1100, image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80", imageHover: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&q=80", sizes: ["S", "M", "L"], colors: ["Camel", "Black"], date: "2026-09-25" }
+        { 
+            id: 1, 
+            name: "Vestido Drapeado", 
+            category: "Vestidos", 
+            price: 1290, 
+            image: "imagens/vestidodrapeadooliva.png", 
+            imageHover: "imagens/vestidodrapeadosalvia.png", 
+            sizes: ["P", "M", "G"], 
+            colors: ["Oliva", "Terra Cota"], 
+            colorImages: {
+                "Oliva": "imagens/vestidodrapeadooliva.png",
+                "Sálvia": "imagens/vestidodrapeadosalvia.png"
+            },
+            date: "2026-09-01" 
+        },
+        { 
+            id: 2, 
+            name: "Camisa", 
+            category: "Casual", 
+            price: 590, 
+            image: "imagens/camisa.png", 
+            imageHover: "imagens/camisabranca.png", 
+            sizes: ["P", "M", "G"], 
+            colors: ["Azul", "Branco"], 
+            colorImages: {
+                "Grey": "imagens/camisa.png",
+                "White": "imagens/camisabranca.png"
+            },
+            date: "2026-09-10" 
+        },
+        { 
+            id: 3, 
+            name: "Blusa de Renda Floral", 
+            category: "Casual", 
+            price: 650, 
+            image: "imagens/blusarenda.png", 
+            imageHover: "imagens/blusarendaazul.png", 
+            sizes: ["P", "M", "G"], 
+            colors: ["Branco", "Azul"], 
+            colorImages: {
+                "Black": "imagens/blusarenda.png",
+                "Azul": "imagens/blusarendaazul.png"
+            },
+            date: "2026-08-20" 
+        },
+        { 
+            id: 4, 
+            name: "Blazer com faixa", 
+            category: "Social", 
+            price: 1650, 
+            image: "imagens/blazercomfaixa.png", 
+            imageHover: "imagens/blazercomfaixabranco.png", 
+            sizes: ["P", "M", "G"], 
+            colors: ["Terra Cota", "Areia"], 
+            colorImages: {
+                "Terra Cota": "imagens/blazercomfaixa.png",
+                "Areia": "imagens/blazercomfaixabranco.png"
+            },
+            date: "2026-09-15" 
+        },
+        { 
+            id: 5, 
+            name: "Vestido Longo", 
+            category: "Shirts", 
+            price: 320, 
+            image: "imagens/vestidolongoazul.png", 
+            imageHover: "imagens/vestidolongoazul.png", 
+            sizes: ["P", "M", "G"], 
+            colors: ["Azul"], 
+            colorImages: {
+                "Azul": "imagens/vestidolongoazul.png"
+            },
+            date: "2026-07-11" 
+        },
+        { 
+            id: 6, 
+            name: "Calça Pantalona", 
+            category: "Social", 
+            price: 1100, 
+            image: "imagens/calcaareia.png", 
+            imageHover: "imagens/calcaverdeoliva.png", 
+            sizes: ["P", "M", "G"], 
+            colors: ["Areia", "Oliva"], 
+            colorImages: {
+                "Areia": "imagens/calcaareia.png",
+                "Oliva": "imagens/calcaverdeoliva.png"
+            },
+            date: "2026-09-25" 
+        }
     ];
 
-    // ========================================================================
-    // ESTADO DA APLICAÇÃO (STATE)
-    // ========================================================================
-    // cart: Carrinho de compras (itens salvos no localStorage)
-    // itensSelecionados: Set (conjunto) de IDs de itens selecionados para pagamento
-    // wishlist: Lista de produtos favoritos
-    // currentQuickViewProduct: Produto atualmente exibido no modal
-    // selectedSize: Tamanho selecionado pelo usuário
-    // ========================================================================
-    let cart = JSON.parse(localStorage.getItem('aura_cart')) || [];
+    // Disponibiliza o array para acesso global
+    window.products = products;
+
+    // --- State ---
+    let cart = [];
     let itensSelecionados = new Set();
     let wishlist = [];
     let currentQuickViewProduct = null;
     let selectedSize = '';
 
-   // ========================================================================
-   // ELEMENTOS DO DOM (Document Object Model)
-   // ========================================================================
-   // getElementById: Busca um elemento pelo seu atributo id
-   // querySelector: Busca um elemento usando seletores CSS
-   // ========================================================================
-const navbar = document.getElementById('navbar');
-const heroBg = document.querySelector('.hero-bg');
+    // --- DOM Elements ---
+    const navbar = document.getElementById('navbar');
+    const heroBg = document.querySelector('.hero-bg');
 
-// ========================================================================
-// BOTÃO DE CONTA E MENU DROPDOWN
-// ========================================================================
-// botaoConta: Botão que abre o menu da conta
-// menuConta: Menu dropdown com opções do usuário
-// botaoSair: Botão para fazer logout
-// ========================================================================
-const botaoConta = document.getElementById('nav-account');
-const menuConta = document.getElementById('menu-conta');
-const botaoSair = document.getElementById('btn-sair');
+    // --- Botão de Conta e Menu ---
+    const botaoConta = document.getElementById('nav-account');
+    const menuConta = document.getElementById('menu-conta');
+    const botaoSair = document.getElementById('btn-sair');
 
-// ========================================================================
-// VERIFICAÇÃO SE ELEMENTOS EXISTEM
-// ========================================================================
-// if (botaoConta && menuConta): Só executa se ambos os elementos existirem
-// Isso evita erros se o elemento não estiver na página atual
-// ========================================================================
-if (botaoConta && menuConta) {
+    if (botaoConta && menuConta) {
+        botaoConta.addEventListener('click', () => {
+            const token = sessionStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            menuConta.hidden = !menuConta.hidden;
+        });
 
-    // ========================================================================
-    // EVENTO DE CLIQUE NO BOTÃO DE CONTA
-    // ========================================================================
-    // addEventListener: Adiciona um ouvinte de eventos (no caso, 'click')
-    // () => {}: Arrow function (função anônima)
-    // ========================================================================
-    botaoConta.addEventListener('click', () => {
+        document.addEventListener('click', (event) => {
+            if (!menuConta.contains(event.target) && !botaoConta.contains(event.target)) {
+                menuConta.hidden = true;
+            }
+        });
+    }
 
-        // ========================================================================
-        // VERIFICAÇÃO DE AUTENTICAÇÃO
-        // ========================================================================
-        // sessionStorage: Armazena dados que duram enquanto a aba está aberta
-        // getItem: Recupera um valor armazenado
-        // token: JWT retornado pelo backend no login
-        // ========================================================================
-        const token = sessionStorage.getItem('token');
-
-        // Se não houver token, redireciona para login
-        if (!token) {
-            window.location.href = 'login.html';
-            return;
-        }
-
-        // Abre ou fecha o menu (toggle)
-        // hidden: Propriedade booleana do HTML5
-        // !menuConta.hidden: Inverte o valor atual (se true vira false, e vice-versa)
-        menuConta.hidden = !menuConta.hidden;
-    });
-
-    // ========================================================================
-    // FECHAR MENU AO CLICAR FORA
-    // ========================================================================
-    // event.target: Elemento que foi clicado
-    // contains: Verifica se um elemento contém outro
-    // Isso fecha o menu se o usuário clicar fora dele
-    // ========================================================================
-    document.addEventListener('click', (event) => {
-        if (
-            !menuConta.contains(event.target) &&
-            !botaoConta.contains(event.target)
-        ) {
-            menuConta.hidden = true;
-        }
-    });
-}
-
-// ========================================================================
-// SAIR DA CONTA (LOGOUT)
-// ========================================================================
-// removeItem: Remove um item do sessionStorage
-// Limpa todos os dados do usuário e redireciona para a página inicial
-// ========================================================================
-if (botaoSair) {
-    botaoSair.addEventListener('click', () => {
-
-        // Encerra a sessão (remove o token)
-        sessionStorage.removeItem('token');
-
-        // Limpa os dados do usuário anterior
-        wishlist = [];
-        cart = [];
-        itensSelecionados.clear();
-
-        // Atualiza os ícones e o carrinho
-        updateCartUI();
-
-        // Fecha o menu da conta
-        menuConta.hidden = true;
-
-        // Continua na loja, sem pedir login
-        window.location.href = 'index.html';
-    });
-}
-
+    // --- Sair da Conta ---
+    if (botaoSair) {
+        botaoSair.addEventListener('click', () => {
+            sessionStorage.removeItem('token');
+            wishlist = [];
+            cart = [];
+            itensSelecionados.clear();
+            updateCartUI();
+            if (menuConta) menuConta.hidden = true;
+            window.location.href = 'index.html';
+        });
+    }
 
     const productGrid = document.getElementById('product-grid');
     const cartCount = document.getElementById('cart-count');
@@ -157,140 +147,113 @@ if (botaoSair) {
     const cartItemsContainer = document.getElementById('cart-items');
     const cartSubtotal = document.getElementById('cart-subtotal');
     const botaoFinalizarCompra = document.getElementById('btn-finalizar-compra');
-    console.log('Botão finalizar encontrado:', botaoFinalizarCompra !== null);
 
-
-if (botaoFinalizarCompra) {
-    botaoFinalizarCompra.addEventListener('click', async () => {
-
-        const token = sessionStorage.getItem('token');
-
-        if (!token) {
-            sessionStorage.setItem(
-                'paginaDestino',
-                'index.html'
-            );
-
-            window.location.href = 'login.html';
-            return;
-        }
-
-        if (cart.length === 0) {
-            showToast('Seu carrinho está vazio!');
-            return;
-        }
-        if (itensSelecionados.size === 0) {
-    showToast('Selecione pelo menos um produto para finalizar!');
-    return;
-}
-
-        // Evita finalizar duas vezes
-        botaoFinalizarCompra.disabled = true;
-        botaoFinalizarCompra.textContent = 'Finalizando...';
-
-        let pedidoCriado = false;
-
-        try {
-
-            console.log(
-    'IDs enviados para finalizar:',
-    [...itensSelecionados]
-);
-console.log('IDs enviados ao pedido:', [...itensSelecionados]);
-
-const resposta = await fetch(
-    'http://localhost:5154/api/pedidos/finalizar',
-    {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            itensCarrinhoIds: [...itensSelecionados]
-        })
-    }
-);
-            if (resposta.status === 401) {
-                sessionStorage.removeItem('token');
+    if (botaoFinalizarCompra) {
+        botaoFinalizarCompra.addEventListener('click', async () => {
+            const token = sessionStorage.getItem('token');
+            if (!token) {
+                sessionStorage.setItem('paginaDestino', 'index.html');
                 window.location.href = 'login.html';
                 return;
             }
 
-            const dados = await resposta.json();
-
-            if (!resposta.ok) {
-                throw new Error(
-                    dados.mensagem || 'Erro ao finalizar pedido.'
-                );
+            if (cart.length === 0) {
+                showToast('Seu carrinho está vazio!');
+                return;
+            }
+            if (itensSelecionados.size === 0) {
+                showToast('Selecione pelo menos um produto para finalizar!');
+                return;
             }
 
-            pedidoCriado = true;
+            botaoFinalizarCompra.disabled = true;
+            botaoFinalizarCompra.textContent = 'Finalizando...';
+            let pedidoCriado = false;
 
-            console.log(
-                'Pedido registrado no SQL Server:',
-                dados
-            );
+            try {
+                const resposta = await fetch('http://localhost:5154/api/pedidos/finalizar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        itensCarrinhoIds: [...itensSelecionados]
+                    })
+                });
 
-            // Redireciona diretamente para pagamento
+                if (resposta.status === 401) {
+                    sessionStorage.removeItem('token');
+                    window.location.href = 'login.html';
+                    return;
+                }
 
+                const dados = await resposta.json();
+                if (!resposta.ok) {
+                    throw new Error(dados.mensagem || 'Erro ao finalizar pedido.');
+                }
 
-sessionStorage.setItem('abrirPagamentoAutomatico', String(dados.id));
+                pedidoCriado = true;
+                sessionStorage.setItem('abrirPagamentoAutomatico', String(dados.id));
+                window.location.href = 'meus-pedidos.html';
 
-window.location.href = 'meus-pedidos.html';
-
-        } catch (erro) {
-            console.error('Erro ao finalizar pedido:', erro);
-
-            if (!pedidoCriado) {
-                showToast(
-                    'Não foi possível finalizar: ' + erro.message
-                );
+            } catch (erro) {
+                console.error('Erro ao finalizar pedido:', erro);
+                if (!pedidoCriado) {
+                    showToast('Não foi possível finalizar: ' + erro.message);
+                }
+            } finally {
+                if (!pedidoCriado) {
+                    botaoFinalizarCompra.disabled = false;
+                    botaoFinalizarCompra.textContent = 'Finalizar compra';
+                }
             }
+        });
+    }
 
-        } finally {
-            if (!pedidoCriado) {
-                botaoFinalizarCompra.disabled = false;
-                botaoFinalizarCompra.textContent = 'Finalizar compra';
-       }
-        }
-    });
-}
-
-
-    // --- Gavetas/Modais (Drawers/Modals) ---
+    // Drawers e Modais
     const cartDrawer = document.getElementById('cart-drawer');
     const cartOverlay = document.getElementById('cart-overlay');
     const modalOverlay = document.getElementById('modal-overlay');
     const quickModal = document.getElementById('quick-view-modal');
     const toastEl = document.getElementById('toast');
 
-    // --- Efeitos da Navbar e Rolagem (Scroll) ---
+    
+    // --- Navbar & Scroll ---
     window.addEventListener('scroll', () => {
-        // Navbar fixa (Sticky)
-        if (window.scrollY > 50) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
+        if (navbar) {
+            // Se NÃO estiver na Home, a navbar permanece sempre fixa com a classe scrolled
+            if (!isHomePageCheck) {
+                navbar.classList.add('scrolled');
+            } else {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            }
         }
 
-        // Efeito Parallax no Hero (RequestAnimationFrame para performance)
         requestAnimationFrame(() => {
-            if (window.scrollY < window.innerHeight) {
+            if (heroBg && window.scrollY < window.innerHeight) {
                 heroBg.style.transform = `translateY(${window.scrollY * 0.4}px) scale(${1 + window.scrollY * 0.0003})`;
             }
         });
     });
 
     // --- Menu Mobile ---
-    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-        document.getElementById('mobile-menu').classList.add('active');
-    });
-    document.getElementById('close-mobile-menu').addEventListener('click', () => {
-        document.getElementById('mobile-menu').classList.remove('active');
-    });
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const closeMobileBtn = document.getElementById('close-mobile-menu');
+    const mobileMenu = document.getElementById('mobile-menu');
 
-    // --- Intersection Observer (Revelação ao Rolar) ---
+    if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener('click', () => mobileMenu.classList.add('active'));
+    }
+    if (closeMobileBtn && mobileMenu) {
+        closeMobileBtn.addEventListener('click', () => mobileMenu.classList.remove('active'));
+    }
+
+    // --- Intersection Observer (Scroll Reveal) ---
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -302,44 +265,84 @@ window.location.href = 'meus-pedidos.html';
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-    // ========================================================================
-    // RENDERIZAR PRODUTOS NA TELA
-    // ========================================================================
-    // items: Array de produtos para renderizar (pode ser filtrado)
-    // Esta função cria elementos HTML dinamicamente para cada produto
-    // ========================================================================
-    function renderProducts(items) {
-        // Limpa o grid de produtos
-        productGrid.innerHTML = '';
+    // --- Mapeamento de Cores para Hexadecimal ---
+    function getColorHex(colorName) {
+        const name = (colorName || '').toLowerCase();
+        if (name.includes('oliva')) return '#556b2f';
+        if (name.includes('sálvia') || name.includes('salvia')) return '#87a96b';
+        if (name.includes('terra cota') || name.includes('terracota') || name.includes('terra')) return '#E35336';
+        if (name.includes('white') || name.includes('branco')) return '#ffffff';
+        if (name.includes('grey') || name.includes('cinza')) return '#888888';
+        if (name.includes('black') || name.includes('preto')) return '#111111';
+        if (name.includes('areia')) return '#d8c3a5';
+        if (name.includes('camel') || name.includes('caramelo')) return '#c19a6b';
+        if (name.includes('azul')) return '#2b4c7e';
+        return '#cccccc';
+    }
 
-        // Se não houver produtos, exibe mensagem
-        if (items.length === 0) {
-            productGrid.innerHTML = '<p>Nenhum produto encontrado com esses critérios.</p>';
+    // --- Alterar Imagem por Cor no Card ---
+    window.changeProductColorImage = (event, productId, colorName, newImgSrc) => {
+        event.stopPropagation();
+        const card = document.getElementById(`prod-card-${productId}`);
+        if (!card) return;
+
+        const mainImg = card.querySelector('.img-default');
+        if (mainImg && newImgSrc) {
+            mainImg.src = newImgSrc;
+        }
+
+        const dots = card.querySelectorAll('.color-dot');
+        dots.forEach(dot => dot.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+    };
+
+    // --- Renderizar Produtos na Home ---
+    function renderProducts(items) {
+        if (!productGrid) return;
+        productGrid.innerHTML = '';
+        if (!items || items.length === 0) {
+            productGrid.innerHTML = '<p style="text-align:center; grid-column:1/-1;">Nenhum produto encontrado com os filtros selecionados.</p>';
             return;
         }
 
-        // ========================================================================
-        // forEach: Percorre cada item do array e executa uma função
-        // ========================================================================
         items.forEach(product => {
-            // Verifica se o produto está na lista de favoritos
             const isWished = wishlist.includes(product.id);
-
-            // ========================================================================
-            // createElement: Cria um novo elemento HTML dinamicamente
-            // ========================================================================
             const card = document.createElement('div');
             card.className = 'product-card reveal fade-in active';
+            card.id = `prod-card-${product.id}`;
 
-            // ========================================================================
-            // Template Literals (``): Permite inserir variáveis em strings
-            // ${variavel}: Substitui pelo valor da variável
-            // ========================================================================
+            const imgSrc = product.image || product.imagem || 'imagens/placeholder.png';
+            const imgHoverSrc = product.imageHover || imgSrc;
+            const productName = product.name || product.nome || 'Produto';
+            const productPrice = typeof product.price === 'number' ? product.price : (product.preco || 0);
+
+            let colorDotsHTML = '';
+            if (product.colors && product.colors.length > 0) {
+                colorDotsHTML = `
+                    <div class="product-colors" onclick="event.stopPropagation()">
+                        ${product.colors.map((color, index) => {
+                            const swatchImg = product.colorImages && product.colorImages[color] 
+                                ? product.colorImages[color] 
+                                : imgSrc;
+                            const hex = getColorHex(color);
+                            return `
+                                <button 
+                                    class="color-dot ${index === 0 ? 'active' : ''}" 
+                                    style="background-color: ${hex};" 
+                                    title="${color}"
+                                    onclick="changeProductColorImage(event, ${product.id}, '${color}', '${swatchImg}')">
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
             card.innerHTML = `
                 <div class="product-image" onclick="openQuickView(${product.id})">
-                    <img src="${product.image}" alt="${product.name}" class="img-default" loading="lazy">
-                    <img src="${product.imageHover}" alt="${product.name} Hover" class="img-hover" loading="lazy">
-                    <button class="wishlist-btn ${isWished ? 'active' : ''}" onclick="toggleWishlist(event, ${product.id})" aria-label="Adicionar aos Favoritos">
+                    <img src="${imgSrc}" alt="${productName}" class="img-default" loading="lazy">
+                    <img src="${imgHoverSrc}" alt="${productName} Hover" class="img-hover" loading="lazy">
+                    <button class="wishlist-btn ${isWished ? 'active' : ''}" onclick="toggleWishlist(event, ${product.id})" aria-label="Favoritar">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="${isWished ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                     </button>
                     <div class="product-actions">
@@ -348,14 +351,11 @@ window.location.href = 'meus-pedidos.html';
                     </div>
                 </div>
                 <div class="product-info" onclick="openQuickView(${product.id})">
-                    <h3>${product.name}</h3>
-                    <p class="product-price">R$${product.price.toFixed(2)}</p>
+                    <h3>${productName}</h3>
+                    <p class="product-price">R$ ${productPrice.toFixed(2)}</p>
+                    ${colorDotsHTML}
                 </div>
             `;
-
-            // ========================================================================
-            // appendChild: Adiciona o elemento como filho de outro elemento
-            // ========================================================================
             productGrid.appendChild(card);
         });
     }
@@ -369,109 +369,109 @@ window.location.href = 'meus-pedidos.html';
     function applyFilters() {
         let filtered = [...products];
 
-        const cat = filterCat.value;
-        if (cat !== 'all') filtered = filtered.filter(p => p.category === cat);
-
-        const col = filterCol.value;
-        if (col !== 'all') filtered = filtered.filter(p => p.colors.includes(col));
-
-        const pri = filterPri.value;
-        if (pri !== 'all') {
-            if (pri === '0-500') filtered = filtered.filter(p => p.price <= 500);
-            if (pri === '500-1000') filtered = filtered.filter(p => p.price > 500 && p.price <= 1000);
-            if (pri === '1000+') filtered = filtered.filter(p => p.price > 1000);
+        if (filterCat) {
+            const cat = filterCat.value;
+            if (cat !== 'all') filtered = filtered.filter(p => p.category === cat);
         }
 
-        const sort = sortProd.value;
-        if (sort === 'price-low') filtered.sort((a, b) => a.price - b.price);
-        else if (sort === 'price-high') filtered.sort((a, b) => b.price - a.price);
-        else if (sort === 'newest') filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+        if (filterCol) {
+            const col = filterCol.value;
+            if (col !== 'all') filtered = filtered.filter(p => p.colors && p.colors.includes(col));
+        }
+
+        if (filterPri) {
+            const pri = filterPri.value;
+            if (pri !== 'all') {
+                if (pri === '0-500') filtered = filtered.filter(p => p.price <= 500);
+                if (pri === '500-1000') filtered = filtered.filter(p => p.price > 500 && p.price <= 1000);
+                if (pri === '1000+') filtered = filtered.filter(p => p.price > 1000);
+            }
+        }
+
+        if (sortProd) {
+            const sort = sortProd.value;
+            if (sort === 'price-low') filtered.sort((a, b) => a.price - b.price);
+            else if (sort === 'price-high') filtered.sort((a, b) => b.price - a.price);
+            else if (sort === 'newest') filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+        }
 
         renderProducts(filtered);
     }
 
-    [filterCat, filterCol, filterPri, sortProd].forEach(el => el.addEventListener('change', applyFilters));
-
-window.selecionarItemCarrinho = (itemId, marcado) => {
-    if (marcado) {
-        itensSelecionados.add(Number(itemId));
-    } else {
-        itensSelecionados.delete(Number(itemId));
-    }
-
-    updateCartUI();
-};
-
-window.selecionarTodosCarrinho = (marcado) => {
-    if (marcado) {
-        cart.forEach(item => {
-            itensSelecionados.add(item.itemCarrinhoId);
+    // Checa se está na página Home
+    const pathname = window.location.pathname.toLowerCase();
+    const isHomePageCheck = !pathname.includes('catalogo.html') && 
+                            !pathname.includes('sale.html') && 
+                            !pathname.includes('favoritos.html') && 
+                            !pathname.includes('meus-pedidos.html') && 
+                            (pathname.endsWith('index.html') || pathname.endsWith('/') || pathname === '');
+    if (isHomePageCheck) {
+        [filterCat, filterCol, filterPri, sortProd].forEach(el => {
+            if (el) el.addEventListener('change', applyFilters);
         });
-    } else {
-        itensSelecionados.clear();
     }
 
-    updateCartUI();
-};
+    window.selecionarItemCarrinho = (itemId, marcado) => {
+        if (marcado) {
+            itensSelecionados.add(Number(itemId));
+        } else {
+            itensSelecionados.delete(Number(itemId));
+        }
+        updateCartUI();
+    };
 
-function updateCartUI() {
-    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    window.selecionarTodosCarrinho = (marcado) => {
+        if (marcado) {
+            cart.forEach(item => {
+                itensSelecionados.add(item.itemCarrinhoId);
+            });
+        } else {
+            itensSelecionados.clear();
+        }
+        updateCartUI();
+    };
 
-    const subtotal = cart
-        .filter(item => itensSelecionados.has(item.itemCarrinhoId))
-        .reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    function updateCartUI() {
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-    cartCount.textContent = totalItems;
-    cartDrawerCount.textContent = totalItems;
-    cartSubtotal.textContent = `R$${subtotal.toFixed(2)}`;
+        const subtotal = cart
+            .filter(item => itensSelecionados.has(item.itemCarrinhoId))
+            .reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
+        if (cartCount) cartCount.textContent = totalItems;
+        if (cartDrawerCount) cartDrawerCount.textContent = totalItems;
+        if (cartSubtotal) cartSubtotal.textContent = `R$ ${subtotal.toFixed(2)}`;
 
-
+        if (!cartItemsContainer) return;
         cartItemsContainer.innerHTML = '';
 
-if (cart.length === 0) {
-    cartItemsContainer.innerHTML = '<p>Seu carrinho está vazio.</p>';
-} else {
+        if (cart.length === 0) {
+            cartItemsContainer.innerHTML = '<p>Seu carrinho está vazio.</p>';
+        } else {
+            const todosMarcados = cart.length > 0 && cart.every(item => itensSelecionados.has(item.itemCarrinhoId));
 
-    // Verifica se todos os produtos estão selecionados
-    const todosMarcados = cart.every(item =>
-        itensSelecionados.has(item.itemCarrinhoId)
-    );
+            cartItemsContainer.innerHTML = `
+                <div class="selecionar-todos-carrinho" style="margin-bottom: 1rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" ${todosMarcados ? 'checked' : ''} onchange="selecionarTodosCarrinho(this.checked)">
+                        Selecionar todos
+                    </label>
+                </div>
+            `;
 
-    // Cria a opção Selecionar todos
-    cartItemsContainer.innerHTML = `
-        <div class="selecionar-todos-carrinho">
-            <label>
-                <input
-                    type="checkbox"
-                    ${todosMarcados ? 'checked' : ''}
-                    onchange="selecionarTodosCarrinho(this.checked)"
-                >
-                Selecionar todos
-            </label>
-        </div>
-    `;
+            cart.forEach(item => {
+                const itemImg = item.image || item.imagem || 'imagens/placeholder.png';
+                const itemName = item.name || item.nome || 'Produto';
 
-    cart.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'cart-item';
-
-    div.innerHTML = `
-
-    <input
-        type="checkbox"
-        class="checkbox-carrinho"
-        ${itensSelecionados.has(item.itemCarrinhoId) ? 'checked' : ''}
-        onchange="selecionarItemCarrinho(${item.itemCarrinhoId}, this.checked)"
-        aria-label="Selecionar ${item.name} para pagamento"
-    >
-
-    <img src="${item.image}" alt="${item.name}">
-
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <input type="checkbox" class="checkbox-carrinho" ${itensSelecionados.has(item.itemCarrinhoId) ? 'checked' : ''} onchange="selecionarItemCarrinho(${item.itemCarrinhoId}, this.checked)" aria-label="Selecionar ${itemName} para pagamento">
+                    <img src="${itemImg}" alt="${itemName}">
                     <div class="cart-item-info">
-                        <h4>${item.name}</h4>
+                        <h4>${itemName}</h4>
                         <p>Tamanho: ${item.size}</p>
-                        <p>R$${item.price.toFixed(2)}</p>
+                        <p>R$ ${item.price.toFixed(2)}</p>
                         <div class="cart-controls">
                             <button onclick="updateQuantity('${item.cartId}', -1)">-</button>
                             <span>${item.quantity}</span>
@@ -486,225 +486,163 @@ if (cart.length === 0) {
         localStorage.setItem('aura_cart', JSON.stringify(cart));
     }
 
+    window.quickAddToCart = (productId) => {
+        openQuickView(productId);
+    };
 
-window.quickAddToCart = (productId) => {
-    openQuickView(productId);
-};
-
-
-// ========================================================================
-// ADICIONAR PRODUTO AO CARRINHO
-// ========================================================================
-// async: Indica que a função é assíncrona (usa await)
-// product: Objeto do produto a ser adicionado
-// size: Tamanho selecionado
-// color: Cor selecionada (valor padrão: primeira cor disponível)
-// ========================================================================
-async function addToCart(product, size, color = product.colors?.[0] || '') {
-        // Se não houver produto, não faz nada
+    async function addToCart(product, size, color = product.colors?.[0] || '') {
         if (!product) return;
 
-    // ========================================================================
-    // VERIFICAÇÃO DE AUTENTICAÇÃO
-    // ========================================================================
-    const token = sessionStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
+        if (!token) {
+            alert('Você precisa fazer login para adicionar produtos!');
+            window.location.href = 'login.html';
+            return;
+        }
 
-    if (!token) {
-        alert('Você precisa fazer login para adicionar produtos!');
-        window.location.href = 'login.html';
-        return;
-    }
-
-    // ========================================================================
-    // CHAMADA À API (fetch)
-    // ========================================================================
-    // fetch: Função do JavaScript para fazer requisições HTTP
-    // await: Aguarda a resposta da API antes de continuar
-    // ========================================================================
-    try {
-        const resposta = await fetch(
-            'http://localhost:5154/api/carrinho',
-            {
-                method: 'POST',                  // Método HTTP POST (criar)
+        try {
+            const resposta = await fetch('http://localhost:5154/api/carrinho', {
+                method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',  // Tipo do conteúdo
-                    'Authorization': `Bearer ${token}`   // Token JWT no header
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
                 },
-                body: JSON.stringify({          // Corpo da requisição em JSON
+                body: JSON.stringify({
                     produtoId: product.id,
                     quantidade: 1,
                     tamanho: size,
                     cor: color
                 })
-            }
-        );
+            });
 
-        // ========================================================================
-        // TRATAMENTO DE ERRO 401 (Não Autorizado)
-        // ========================================================================
-        // Status 401 significa que o token expirou ou é inválido
-        // ========================================================================
-        if (resposta.status === 401) {
-            alert('Sua sessão expirou. Faça login novamente.');
-            sessionStorage.removeItem('token');
+            if (resposta.status === 401) {
+                alert('Sua sessão expirou. Faça login novamente.');
+                sessionStorage.removeItem('token');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            if (!resposta.ok) {
+                throw new Error(`Erro ao adicionar produto: ${resposta.status}`);
+            }
+
+            await carregarCarrinho();
+            showToast('Produto adicionado ao carrinho!');
+            openCart();
+
+        } catch (erro) {
+            console.error('Erro ao adicionar produto:', erro);
+            alert('Não foi possível adicionar o produto. Tente novamente.');
+        }
+    }
+
+    window.updateQuantity = async (cartId, change) => {
+        const item = cart.find(i => i.cartId === cartId);
+        if (!item) return;
+
+        const novaQuantidade = item.quantity + change;
+        if (novaQuantidade <= 0) {
+            await window.removeFromCart(cartId);
+            return;
+        }
+
+        const token = sessionStorage.getItem('token');
+        if (!token) {
             window.location.href = 'login.html';
             return;
         }
 
-        // ========================================================================
-        // VERIFICAÇÃO SE A REQUISIÇÃO FOI BEM-SUCEDIDA
-        // ========================================================================
-        // ok: true se status for 200-299, false caso contrário
-        // ========================================================================
-        if (!resposta.ok) {
-            throw new Error(`Erro ao adicionar produto: ${resposta.status}`);
-        }
-
-        // ========================================================================
-        // LEITURA DA RESPOSTA JSON
-        // ========================================================================
-        // json(): Converte a resposta de texto para objeto JavaScript
-        // ========================================================================
-        const dados = await resposta.json();
-
-        console.log('Produto salvo no SQL Server:', dados);
-
-        // ========================================================================
-        // ATUALIZAÇÃO DO CARRINHO
-        // ========================================================================
-        await carregarCarrinho();
-
-        // Exibe notificação de sucesso
-        showToast('Produto adicionado ao carrinho!');
-        openCart();
-
-    } catch (erro) {
-        // ========================================================================
-        // TRATAMENTO DE ERROS
-        // ========================================================================
-        // catch: Captura erros que ocorrem no bloco try
-        // ========================================================================
-        console.error('Erro ao adicionar produto:', erro);
-        alert('Não foi possível adicionar o produto. Tente novamente.');
-    }
-}
-
-    window.updateQuantity = async (cartId, change) => {
-    const item = cart.find(i => i.cartId === cartId);
-
-    if (!item) return;
-
-    const novaQuantidade = item.quantity + change;
-
-    if (novaQuantidade <= 0) {
-        await window.removeFromCart(cartId);
-        return;
-    }
-
-    const token = sessionStorage.getItem('token');
-
-    if (!token) {
-        window.location.href = 'login.html';
-        return;
-    }
-
-    try {
-        const resposta = await fetch(
-            `http://localhost:5154/api/carrinho/${item.itemCarrinhoId}?quantidade=${novaQuantidade}`,
-            {
+        try {
+            const resposta = await fetch(`http://localhost:5154/api/carrinho/${item.itemCarrinhoId}?quantidade=${novaQuantidade}`, {
                 method: 'PUT',
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
-            }
-        );
+            });
 
-        if (resposta.status === 401) {
-            sessionStorage.removeItem('token');
+            if (resposta.status === 401) {
+                sessionStorage.removeItem('token');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            if (!resposta.ok) {
+                throw new Error(`Erro ao atualizar quantidade: ${resposta.status}`);
+            }
+
+            await carregarCarrinho();
+        } catch (erro) {
+            console.error('Erro ao atualizar quantidade:', erro);
+            alert('Não foi possível atualizar a quantidade.');
+        }
+    };
+
+    window.removeFromCart = async (cartId) => {
+        const item = cart.find(i => i.cartId === cartId);
+        if (!item) return;
+
+        const token = sessionStorage.getItem('token');
+        if (!token) {
             window.location.href = 'login.html';
             return;
         }
 
-        if (!resposta.ok) {
-            throw new Error(`Erro ao atualizar quantidade: ${resposta.status}`);
-        }
-
-        await carregarCarrinho();
-
-        console.log('Quantidade atualizada no SQL Server!');
-    } catch (erro) {
-        console.error('Erro ao atualizar quantidade:', erro);
-        alert('Não foi possível atualizar a quantidade.');
-    }
-};
-
-    window.removeFromCart = async (cartId) => {
-    const item = cart.find(i => i.cartId === cartId);
-    if (!item) return;
-
-    const token = sessionStorage.getItem('token');
-
-    if (!token) {
-        window.location.href = 'login.html';
-        return;
-    }
-
-    try {
-        const resposta = await fetch(
-            `http://localhost:5154/api/carrinho/${item.itemCarrinhoId}`,
-            {
+        try {
+            const resposta = await fetch(`http://localhost:5154/api/carrinho/${item.itemCarrinhoId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
+            });
+
+            if (resposta.status === 401) {
+                sessionStorage.removeItem('token');
+                window.location.href = 'login.html';
+                return;
             }
-        );
 
-        if (resposta.status === 401) {
-            sessionStorage.removeItem('token');
-            window.location.href = 'login.html';
-            return;
+            if (!resposta.ok) {
+                throw new Error(`Erro: ${resposta.status}`);
+            }
+
+            await carregarCarrinho();
+            showToast('Produto removido do carrinho!');
+
+        } catch (erro) {
+            console.error('Erro ao remover produto:', erro);
+            alert('Não foi possível remover o produto.');
         }
+    };
 
-        if (!resposta.ok) {
-            throw new Error(`Erro: ${resposta.status}`);
-        }
-
-        await carregarCarrinho();
-
-        showToast('Produto removido do carrinho!');
-
-    } catch (erro) {
-        console.error('Erro ao remover produto:', erro);
-        alert('Não foi possível remover o produto.');
-    }
-};
     function openCart() {
-        cartDrawer.classList.add('active');
-        cartOverlay.classList.add('active');
+        if (cartDrawer && cartOverlay) {
+            cartDrawer.classList.add('active');
+            cartOverlay.classList.add('active');
+        }
     }
 
-// Abre o carrinho automaticamente ao voltar dos favoritos
-if (sessionStorage.getItem('abrirCarrinhoAutomatico') === 'sim') {
-    sessionStorage.removeItem('abrirCarrinhoAutomatico');
-    openCart();
-}
-
+    if (sessionStorage.getItem('abrirCarrinhoAutomatico') === 'sim') {
+        sessionStorage.removeItem('abrirCarrinhoAutomatico');
+        openCart();
+    }
 
     function closeCart() {
-        cartDrawer.classList.remove('active');
-        cartOverlay.classList.remove('active');
+        if (cartDrawer && cartOverlay) {
+            cartDrawer.classList.remove('active');
+            cartOverlay.classList.remove('active');
+        }
     }
 
-    document.getElementById('nav-cart').addEventListener('click', openCart);
-    document.getElementById('close-cart').addEventListener('click', closeCart);
-    cartOverlay.addEventListener('click', closeCart);
+    const navCartBtn = document.getElementById('nav-cart');
+    const closeCartBtn = document.getElementById('close-cart');
 
+    if (navCartBtn) navCartBtn.addEventListener('click', openCart);
+    if (closeCartBtn) closeCartBtn.addEventListener('click', closeCart);
+    if (cartOverlay) cartOverlay.addEventListener('click', closeCart);
 
-    // --- Funcionalidade de Favoritos (Wishlist) ---
+    // --- Wishlist Functionality ---
     window.toggleWishlist = async (event, productId) => {
         event.stopPropagation();
-
         const token = sessionStorage.getItem('token');
 
         if (!token) {
@@ -716,15 +654,12 @@ if (sessionStorage.getItem('abrirCarrinhoAutomatico') === 'sim') {
         const jaFavoritado = wishlist.includes(productId);
 
         try {
-            const resposta = await fetch(
-                `http://localhost:5154/api/favoritos/${productId}`,
-                {
-                    method: jaFavoritado ? 'DELETE' : 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
+            const resposta = await fetch(`http://localhost:5154/api/favoritos/${productId}`, {
+                method: jaFavoritado ? 'DELETE' : 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
                 }
-            );
+            });
 
             if (resposta.status === 401) {
                 sessionStorage.removeItem('token');
@@ -745,9 +680,15 @@ if (sessionStorage.getItem('abrirCarrinhoAutomatico') === 'sim') {
                 showToast('Produto adicionado aos favoritos!');
             }
 
+            window.wishlist = wishlist;
 
-applyFilters();
-await atualizarContadorFavoritos();
+            if (isHomePageCheck) {
+                applyFilters();
+            } else if (typeof applyCatalogFilters === 'function') {
+                applyCatalogFilters();
+            }
+
+            await atualizarContadorFavoritos();
 
         } catch (erro) {
             console.error('Erro ao atualizar favoritos:', erro);
@@ -755,94 +696,109 @@ await atualizarContadorFavoritos();
         }
     };
 
-async function carregarFavoritos() {
-    const token = sessionStorage.getItem('token');
+    async function carregarFavoritos() {
+        const token = sessionStorage.getItem('token');
+        if (!token) {
+            wishlist = [];
+            window.wishlist = wishlist;
+            if (isHomePageCheck) applyFilters();
+            return;
+        }
 
-    if (!token) {
-        wishlist = [];
-        applyFilters();
-        return;
-    }
-
-    try {
-        const resposta = await fetch(
-            'http://localhost:5154/api/favoritos',
-            {
+        try {
+            const resposta = await fetch('http://localhost:5154/api/favoritos', {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
+            });
+
+            if (resposta.status === 401) {
+                sessionStorage.removeItem('token');
+                wishlist = [];
+                window.wishlist = wishlist;
+                if (isHomePageCheck) applyFilters();
+                return;
             }
-        );
 
-        if (resposta.status === 401) {
-            sessionStorage.removeItem('token');
-            wishlist = [];
-            applyFilters();
-            return;
+            if (!resposta.ok) {
+                throw new Error(`Erro HTTP: ${resposta.status}`);
+            }
+
+            const dados = await resposta.json();
+            wishlist = dados.map(favorito => favorito.produto ? favorito.produto.id : favorito.produtoId);
+            window.wishlist = wishlist;
+
+            if (isHomePageCheck) applyFilters();
+
+        } catch (erro) {
+            console.error('Erro ao carregar favoritos:', erro);
         }
-
-        if (!resposta.ok) {
-            throw new Error(`Erro HTTP: ${resposta.status}`);
-        }
-
-        const dados = await resposta.json();
-
-        wishlist = dados.map(favorito => favorito.produto.id);
-
-        applyFilters();
-
-        console.log('Favoritos carregados do SQL Server:', wishlist);
-
-    } catch (erro) {
-        console.error('Erro ao carregar favoritos:', erro);
     }
-}
 
-
-
-    // --- Modal de Visualização Rápida (Quick View) ---
+    // --- Quick View Modal ---
     window.openQuickView = (productId) => {
-        currentQuickViewProduct = products.find(p => p.id === productId);
-        selectedSize = currentQuickViewProduct.sizes[0];
+        const currentProducts = window.products || products;
+        currentQuickViewProduct = currentProducts.find(p => p.id === productId) || products.find(p => p.id === productId);
+        
+        if (!currentQuickViewProduct) return;
+
+        const sizes = currentQuickViewProduct.sizes || ["P", "M", "G"];
+        const colors = currentQuickViewProduct.colors || ["Única"];
+        const imgSrc = currentQuickViewProduct.image || currentQuickViewProduct.imagem || 'imagens/placeholder.png';
+        const productName = currentQuickViewProduct.name || currentQuickViewProduct.nome || 'Produto';
+        const productPrice = typeof currentQuickViewProduct.price === 'number' ? currentQuickViewProduct.price : (currentQuickViewProduct.preco || 0);
+
+        selectedSize = sizes[0];
 
         const content = document.getElementById('quick-view-content');
-        content.innerHTML = `
-            <div class="quick-view-grid">
-                <div class="quick-view-img">
-                    <img src="${currentQuickViewProduct.image}" alt="${currentQuickViewProduct.name}">
-                </div>
-                <div class="quick-view-info">
-                    <h2>${currentQuickViewProduct.name}</h2>
-                    <p class="quick-view-price">R$${currentQuickViewProduct.price.toFixed(2)}</p>
-
-                    <div class="options-group">
-                        <h4>Tamanho</h4>
-                        <div class="size-btns">
-                            ${currentQuickViewProduct.sizes.map(size => `
-                                <button class="size-btn ${size === selectedSize ? 'selected' : ''}" onclick="selectSize('${size}')">${size}</button>
-                            `).join('')}
-                        </div>
+        if (content) {
+            content.innerHTML = `
+                <div class="quick-view-grid">
+                    <div class="quick-view-img">
+                        <img id="quick-view-main-img" src="${imgSrc}" alt="${productName}">
                     </div>
+                    <div class="quick-view-info">
+                        <h2>${productName}</h2>
+                        <p class="quick-view-price">R$ ${productPrice.toFixed(2)}</p>
 
-<div class="options-group">
-    <h4>Cor</h4>
+                        <div class="options-group">
+                            <h4>Tamanho</h4>
+                            <div class="size-btns">
+                                ${sizes.map(size => `
+                                    <button class="size-btn ${size === selectedSize ? 'selected' : ''}" onclick="selectSize('${size}')">${size}</button>
+                                `).join('')}
+                            </div>
+                        </div>
 
-    <select id="quick-view-color" class="quick-view-color">
-        ${currentQuickViewProduct.colors.map(cor => `
-            <option value="${cor}">${cor}</option>
-        `).join('')}
-    </select>
-</div>
+                        <div class="options-group">
+                            <h4>Cor</h4>
+                            <select id="quick-view-color" class="quick-view-color" onchange="changeQuickViewImage(this.value)" style="padding: 0.5rem; width: 100%;">
+                                ${colors.map(cor => `
+                                    <option value="${cor}">${cor}</option>
+                                `).join('')}
+                            </select>
+                        </div>
 
-                    <button class="btn btn-primary w-100" onclick="addQuickViewToCart()">ADICIONAR AO CARRINHO</button>
-                    <p style="margin-top: 1.5rem; font-size: 0.875rem; color: var(--color-grey);">Frete grátis em pedidos acima de R$500. Devoluções gratuitas em até 30 dias.</p>
+                        <button class="btn btn-primary w-100" onclick="addQuickViewToCart()">ADICIONAR AO CARRINHO</button>
+                        <p style="margin-top: 1.5rem; font-size: 0.875rem; color: var(--color-grey);">Frete grátis para compras acima de R$ 500. Devolução garantida em até 30 dias.</p>
+                    </div>
                 </div>
-            </div>
-        `;
+            `;
+        }
 
-        quickModal.classList.add('active');
-        modalOverlay.classList.add('active');
+        if (quickModal && modalOverlay) {
+            quickModal.classList.add('active');
+            modalOverlay.classList.add('active');
+        }
+    };
+
+    window.changeQuickViewImage = (selectedColor) => {
+        if (!currentQuickViewProduct) return;
+        const mainImg = document.getElementById('quick-view-main-img');
+        if (mainImg && currentQuickViewProduct.colorImages && currentQuickViewProduct.colorImages[selectedColor]) {
+            mainImg.src = currentQuickViewProduct.colorImages[selectedColor];
+        }
     };
 
     window.selectSize = (size) => {
@@ -852,149 +808,117 @@ async function carregarFavoritos() {
         });
     };
 
+    window.addQuickViewToCart = () => {
+        if (currentQuickViewProduct && selectedSize) {
+            const corElem = document.getElementById('quick-view-color');
+            const corSelecionada = corElem ? corElem.value : (currentQuickViewProduct.colors?.[0] || '');
 
-window.addQuickViewToCart = () => {
-    if (currentQuickViewProduct && selectedSize) {
-
-        const corSelecionada = document.getElementById('quick-view-color').value;
-
-        addToCart(
-            currentQuickViewProduct,
-            selectedSize,
-            corSelecionada
-        );
-
-             closeModal();
-    }
-};
-
-
-
-
+            addToCart(currentQuickViewProduct, selectedSize, corSelecionada);
+            closeModal();
+        }
+    };
 
     function closeModal() {
-        quickModal.classList.remove('active');
-        modalOverlay.classList.remove('active');
+        if (quickModal && modalOverlay) {
+            quickModal.classList.remove('active');
+            modalOverlay.classList.remove('active');
+        }
     }
 
-    document.getElementById('close-modal').addEventListener('click', closeModal);
-    modalOverlay.addEventListener('click', closeModal);
+    const closeModalBtn = document.getElementById('close-modal');
+    if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+    if (modalOverlay) modalOverlay.addEventListener('click', closeModal);
 
-    // --- Validação da Newsletter ---
-    document.getElementById('newsletter-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = document.getElementById('newsletter-email').value;
-        const msg = document.getElementById('newsletter-msg');
+    // --- Newsletter Validation ---
+    const newsletterForm = document.getElementById('newsletter-form');
+    if (newsletterForm) {
+        newsletterForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const emailInput = document.getElementById('newsletter-email');
+            const msg = document.getElementById('newsletter-msg');
 
-        if (email) {
-            msg.textContent = "Obrigado por se inscrever na WEB STYLE.";
-            msg.style.color = "var(--color-black)";
-            document.getElementById('newsletter-email').value = '';
-            setTimeout(() => msg.textContent = '', 4000);
-        }
-    });
+            if (emailInput && emailInput.value) {
+                if (msg) {
+                    msg.textContent = "Obrigado por se inscrever na WEB STYLE.";
+                    msg.style.color = "var(--color-black)";
+                    setTimeout(() => msg.textContent = '', 4000);
+                }
+                emailInput.value = '';
+            }
+        });
+    }
 
-    // --- Notificação Toast ---
+    // --- Toast Notification ---
     function showToast(message) {
+        if (!toastEl) return;
         toastEl.textContent = message;
         toastEl.classList.add('show');
         setTimeout(() => {
             toastEl.classList.remove('show');
         }, 3000);
     }
-// --- Carregar produtos do Backend ---
-async function carregarProdutos() {
-    try {
-        const resposta = await fetch("http://localhost:5154/api/produtos");
 
-        if (!resposta.ok) {
-            throw new Error("Erro ao buscar produtos");
-        }
-
-        const dados = await resposta.json();
-
-        products = dados.map(produto => ({
-            id: produto.id,
-            name: produto.nome,
-            category: produto.categoria,
-            price: produto.preco,
-            image: produto.imagem,
-            imageHover: produto.imagemHover,
-            sizes: produto.tamanhos,
-            colors: produto.cores,
-            date: produto.data
-        }));
-
-        renderProducts(products);
-
-        console.log("Produtos carregados do SQL Server:", products);
-
-    } catch (erro) {
-        console.error("Erro ao conectar com o backend:", erro);
-    }
-}
-// --- Carregar carrinho do SQL Server ---
-async function carregarCarrinho() {
-    const token = sessionStorage.getItem('token');
-
-    if (!token) {
-        cart = [];
-        updateCartUI();
-        return;
-    }
-
-    try {
-        const resposta = await fetch(
-            'http://localhost:5154/api/carrinho',
-            {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            }
-        );
-
-        if (resposta.status === 401) {
-            sessionStorage.removeItem('token');
+    // --- Carregar carrinho do SQL Server ---
+    async function carregarCarrinho() {
+        const token = sessionStorage.getItem('token');
+        if (!token) {
             cart = [];
             updateCartUI();
             return;
         }
 
-        if (!resposta.ok) {
-            throw new Error(`Erro: ${resposta.status}`);
+        try {
+            const resposta = await fetch('http://localhost:5154/api/carrinho', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (resposta.status === 401) {
+                sessionStorage.removeItem('token');
+                cart = [];
+                updateCartUI();
+                return;
+            }
+
+            if (!resposta.ok) {
+                throw new Error(`Erro: ${resposta.status}`);
+            }
+
+            const dados = await resposta.json();
+
+            cart = dados.itens.map(item => {
+                const prod = item.produto || {};
+                return {
+                    id: item.produtoId,
+                    itemCarrinhoId: item.id,
+                    name: prod.nome || item.nome || 'Produto',
+                    price: prod.preco || item.preco || 0,
+                    image: prod.imagem || item.imagem || 'imagens/placeholder.png',
+                    size: item.tamanho,
+                    color: item.cor,
+                    quantity: item.quantidade,
+                    cartId: `${item.produtoId}-${item.tamanho}-${item.cor}`
+                };
+            });
+
+            updateCartUI();
+
+        } catch (erro) {
+            console.error('Erro ao carregar carrinho:', erro);
         }
-
-        const dados = await resposta.json();
-
-        cart = dados.itens.map(item => ({
-            id: item.produtoId,
-            itemCarrinhoId: item.id,
-            name: item.produto.nome,
-            price: item.produto.preco,
-            image: item.produto.imagem,
-            size: item.tamanho,
-            color: item.cor,
-            quantity: item.quantidade,
-            cartId: `${item.produtoId}-${item.tamanho}-${item.cor}`
-        }));
-
-        updateCartUI();
-
-        console.log('Carrinho sincronizado com o SQL Server:', cart);
-
-    } catch (erro) {
-        console.error('Erro ao carregar carrinho:', erro);
     }
-}
 
-// --- Inicialização ---
-renderProducts(products);
-carregarProdutos();
-updateCartUI();
-carregarCarrinho();
-carregarFavoritos();
+    // --- Inicialização com Verificação de Página ---
+    if (isHomePageCheck) {
+        renderProducts(products);
+    }
 
+    updateCartUI();
+    carregarCarrinho();
+    carregarFavoritos();
 });
+
 async function atualizarContadorFavoritos() {
     const contador = document.getElementById('wishlist-count');
     const token = sessionStorage.getItem('token');
@@ -1007,21 +931,17 @@ async function atualizarContadorFavoritos() {
     }
 
     try {
-        const resposta = await fetch(
-            'http://localhost:5154/api/favoritos',
-            {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
+        const resposta = await fetch('http://localhost:5154/api/favoritos', {
+            headers: {
+                'Authorization': `Bearer ${token}`
             }
-        );
+        });
 
         if (!resposta.ok) {
             throw new Error('Erro ao buscar favoritos');
         }
 
         const favoritos = await resposta.json();
-
         contador.textContent = favoritos.length;
 
     } catch (erro) {
@@ -1029,5 +949,4 @@ async function atualizarContadorFavoritos() {
     }
 }
 
-// Atualiza o contador quando a página é carregada
 atualizarContadorFavoritos();
